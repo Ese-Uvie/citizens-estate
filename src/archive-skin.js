@@ -15,6 +15,7 @@ const OVERLAY_DIR = TEXTURE_DIR + 'overlays/'
 const SKIN_GAP = 0.015          // how far a photo sits off its face
 const EDGE_COLOR = 0x2A2622     // linework so the form still reads
 const SELF_LIGHT = 0.3          // keeps photos legible on faces in shade
+const PLACEHOLDER = 0x9C9488     // concrete grey shown until a face's photo loads
 
 // Faces that repeat along their length instead of being cropped to fit.
 const TILED = new Set(['deck', 'parapet', 'mural', 'fascia'])
@@ -30,6 +31,13 @@ export const edgeMaterial = new THREE.LineBasicMaterial({ color: EDGE_COLOR })
 // Each skinned block's body, so overlays can find it once the estates are placed.
 const skinnedBodies = new Map()
 
+// Blocks built elsewhere (src/typology.js) register their bodies here too.
+// `floors` lets overlays sit between the decks on each storey.
+export function registerSkinnedBody(skin, body, { floors } = {}) {
+  body.userData.floors = floors
+  skinnedBodies.set(skin, body)
+}
+
 // One load per file. `whenLoaded` runs now if the image is in, else on load.
 export function loadTexture(file) {
   let entry = textures.get(file)
@@ -44,30 +52,45 @@ export function loadTexture(file) {
   return entry
 }
 
+function photoMaterial(map) {
+  return new THREE.MeshLambertMaterial({ map, emissive: 0xFFFFFF, emissiveMap: map, emissiveIntensity: SELF_LIGHT })
+}
+
+// A material with its own copy of a texture (sharing the image), for faces
+// that set their own repeat. three.js flags every copy for upload, so a copy
+// made before the image arrives would be uploaded with nothing in it, every
+// frame until load. Instead the face shows plain concrete until the image is
+// in, then gets its copy. `setup(map, image)` sets wrapping and repeat.
+export function ownCopyMaterial(file, setup) {
+  const { base, whenLoaded } = loadTexture(file)
+  const material = new THREE.MeshLambertMaterial({ color: PLACEHOLDER, emissiveIntensity: SELF_LIGHT })
+  whenLoaded(() => {
+    const map = base.clone()
+    setup(map, base.image)
+    material.color.set(0xFFFFFF)
+    material.emissive.set(0xFFFFFF)
+    material.map = material.emissiveMap = map
+    material.needsUpdate = true
+  })
+  return material
+}
+
 export function skinMaterial(skin, face, faceW, faceH) {
-  const { base, whenLoaded } = loadTexture(`${skin}-${face}.jpg`)
-  let texture = base
-  // Repeating faces get their own copy (sharing the image) so faces of
-  // different sizes can each set their own repeat.
-  if (TILED.has(face) || MATERIALS.has(face)) {
-    texture = base.clone()
-    texture.wrapS = THREE.RepeatWrapping
-    if (MATERIALS.has(face)) {
-      texture.wrapT = THREE.RepeatWrapping
-      texture.repeat.set(faceW / MATERIAL_UNITS, faceH / MATERIAL_UNITS)
-    }
-    whenLoaded(() => {
-      // Tile across the face at the photo's own proportions, never stretched.
-      if (TILED.has(face)) texture.repeat.x = faceW / (faceH * base.image.width / base.image.height)
-      texture.needsUpdate = true
+  const file = `${skin}-${face}.jpg`
+  if (TILED.has(face)) {
+    // Tile across the face at the photo's own proportions, never stretched.
+    return ownCopyMaterial(file, (map, image) => {
+      map.wrapS = THREE.RepeatWrapping
+      map.repeat.x = faceW / (faceH * image.width / image.height)
     })
   }
-  return new THREE.MeshLambertMaterial({
-    map: texture,
-    emissive: 0xFFFFFF,
-    emissiveMap: texture,
-    emissiveIntensity: SELF_LIGHT,
-  })
+  if (MATERIALS.has(face)) {
+    return ownCopyMaterial(file, (map) => {
+      map.wrapS = map.wrapT = THREE.RepeatWrapping
+      map.repeat.set(faceW / MATERIAL_UNITS, faceH / MATERIAL_UNITS)
+    })
+  }
+  return photoMaterial(loadTexture(file).base)
 }
 
 // Where each box face sits and which way it points, for a box w × h × d.
@@ -163,7 +186,16 @@ function wallFrameFor(body, side) {
 // sight lines against.
 export function addArchiveOverlays(root) {
   const occluders = []
-  root.traverseVisible((o) => { if (o.isMesh) occluders.push(o) })
+  // Thin upright fins and pylons are seen past, not through: a fragment
+  // glimpsed between them still counts as visible.
+  const size = new THREE.Vector3()
+  root.traverseVisible((o) => {
+    if (!o.isMesh) return
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+    o.geometry.boundingBox.getSize(size)
+    if ((size.x < 0.2 || size.z < 0.2) && size.y > 1) return
+    occluders.push(o)
+  })
   const ray = new THREE.Raycaster()
   const point = new THREE.Vector3()
   const frames = new Map()  // block + side -> { frame, size, placed: [rects] }
@@ -186,19 +218,25 @@ export function addArchiveOverlays(root) {
       if (!frames.has(key)) frames.set(key, { ...wallFrameFor(body, wall.side), placed: [] })
       const f = frames.get(key)
       const [fw, fh] = f.size
-      const height = Math.min(o.width / o.aspect, fh * 0.8)
+      // On a block with decks at every floor, a fragment fits within a storey
+      // and is tried at mid-storey heights, between the decks.
+      const floors = body.userData.floors
+      const storey = floors > 1 ? fh / floors : fh
+      const height = Math.min(o.width / o.aspect, floors > 1 ? storey * 0.65 : fh * 0.8)
+      const tryV = floors > 1 ? Array.from({ length: floors }, (_, k) => (k + 0.5) / floors) : TRY_V
       const width = Math.min(height * o.aspect, fw * 0.9)
       const fragH = width / o.aspect
       const clampX = (u) => THREE.MathUtils.clamp((u - 0.5) * fw, -(fw - width) / 2, (fw - width) / 2)
       const clampY = (v) => THREE.MathUtils.clamp((v - 0.5) * fh, -(fh - fragH) / 2, (fh - fragH) / 2)
-      const tries = [[o.u, o.v], ...TRY_U.flatMap((u) => TRY_V.map((v) => [u, v]))]
+      const tries = [[o.u, o.v], ...TRY_U.flatMap((u) => tryV.map((v) => [u, v]))]
         .sort((a, b) => Math.hypot(a[0] - o.u, a[1] - o.v) - Math.hypot(b[0] - o.u, b[1] - o.v))
       for (const [u, v] of tries) {
         const x = clampX(u), y = clampY(v)
         const rect = [x - width / 2, y - fragH / 2, x + width / 2, y + fragH / 2]
         if (f.placed.some((r) => rect[0] < r[2] && rect[2] > r[0] && rect[1] < r[3] && rect[3] > r[1])) continue
-        const corners = [[0, 0], [-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]
-        if (corners.every(([cx, cy]) => seen(f.frame, x + cx * width, y + cy * fragH))) {
+        // Visible enough: the centre and at least two of the four corners.
+        const corners = [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]
+        if (seen(f.frame, x, y) && corners.filter(([cx, cy]) => seen(f.frame, x + cx * width, y + cy * fragH)).length >= 2) {
           spot = { f, x, y, width, fragH, rect }
           break
         }

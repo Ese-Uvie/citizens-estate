@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { COLORS, getMaterial } from './palette.js'
-import { addArchiveSkin, addArchiveOverlays, skinBox } from './archive-skin.js'
+import { addArchiveOverlays } from './archive-skin.js'
+import { buildTypology, buildWalkways } from './typology.js'
 import { createTree } from './trees.js'
 import { outerVerts, innerVerts } from './ground.js'
 import { getZoom } from './camera.js'
@@ -21,6 +22,66 @@ const kioskAnimTicks = []
 
 // Entrance glow meshes for pulsing animation
 const entranceGlows = []
+
+// ── Walkway networks ────────────────────────────────────
+// Raised bridges between each estate's ribbon decks, so you could walk from
+// block to block without touching the ground, plus a stair core and a ramp
+// down. Estate coordinates; spans are [x0, z0, x1, z1, y0, y1], landing on
+// the decks the typology builds (src/typology.js); cores are [x, z, height].
+// Routes are invented, not surveyed: this is how these estates connected.
+const WALKWAYS = {
+  Planning: {
+    spans: [
+      [8, 1.3, 8, 7, 4.67, 5.33],         // pilot front deck → forward block's back deck
+      [-6, 1.3, -6, 3, 4.67, 5],          // pilot front deck → tall slab's back deck
+      [1, 5, 1, 7, 5, 5.33],              // tall slab → forward block
+      [-17.5, -8.5, -18.8, -8.5, 4.67, 4.67], // pilot back deck → stair core
+    ],
+    cores: [[-20, -8.5, 10]],
+    ramps: [[-20, -7.3, -20, 2, 4.67, 0]],
+  },
+  Community: {
+    spans: [
+      [-5.5, 7, 5.5, 7, 2.5, 2],          // across the courtyard, wing to wing
+      [-13.8, -7.5, -13.8, -8.6, 2.5, 2.5], // left wing's outer deck → back block's outer deck
+      [13.8, -7.5, 13.8, -8.6, 2, 2.5],   // right wing's outer deck → back block's outer deck
+      [-6.5, 14, -6.5, 15.3, 2.5, 2.5],   // left wing's courtyard deck → stair core
+    ],
+    cores: [[-6.5, 16.5, 7]],
+    ramps: [[-5.3, 16.5, 3.5, 16.5, 2.5, 0]],
+  },
+  Economy: {
+    spans: [
+      [-3, 6, 8.8, 6, 2.33, 2.33],        // wing's inner deck → stair core inside the L
+      [10, 1, 10, 4.8, 2, 2],             // long block's front deck → stair core
+      [-9, -7, -12, -7, 2, 2],            // long block's back deck, round the corner block...
+      [-12, -7, -12, -2.5, 2, 2.33],      // ...to the wing's outer deck
+    ],
+    cores: [[10, 6, 8]],
+    ramps: [[10, 7.2, 10, 15, 2.33, 0]],
+  },
+  Time: {
+    spans: [
+      [5, -1, 5, -6, 2, 3],               // podium's back deck → tower's back deck
+      [7.5, -7, 10.8, -7, 3, 3],          // tower's back deck → stair core
+    ],
+    cores: [[12, -7, 8]],
+    ramps: [[13.2, -7, 20, -7, 3, 0]],
+  },
+  Memory: {
+    spans: [
+      // The terraces share decks in the gaps between them; a stepped bridge
+      // links them at the east end, and the top terrace's back deck comes down to it.
+      [8.5, -3, 10.3, -3, 2.5, 2.5],
+      [10.3, -3, 10.3, 3, 2.5, 1.93],
+      [10.3, 3, 8.5, 3, 1.93, 1.93],
+      [12, -8.5, 12, -3, 4.67, 2.5],
+      [12, -3, 10.3, -3, 2.5, 2.5],
+    ],
+    cores: [[-15.6, -9.5, 9]],
+    ramps: [[-15.6, -8.3, -15.6, 0, 4.67, 0], [11.5, 9.8, 17, 9.8, 1.93, 0]],
+  },
+}
 
 // ── Estate definitions ──────────────────────────────────
 // Each estate has a unique spatial layout but shares the concrete palette.
@@ -210,35 +271,15 @@ function buildParallelSlabs(center, essayIds, concreteColor) {
   const rng = makeRng(101)
   addEstateGround(g, center, 0)
 
-  // Forward essay block — prominent, closest to plaza
-  g.add(createSlabBlock({ concreteColor,
-    width: 14, height: 8, depth: 6,
-    x: center.x + 6, z: center.z + 12,
-    essayId: essayIds[0],
-    accentColor: COLORS.terracotta,
-    windowRows: 3,
-    skin: 'planning-forward',
-  }))
-
-  // Long horizontal slab 1
-  g.add(createSlabBlock({ concreteColor,
-    width: 22, height: 7, depth: 7,
-    x: center.x + 2, z: center.z - 4,
-    essayId: essayIds[1],
-    accentColor: null,
-    windowRows: 3,
-    skin: 'planning-slab',
-  }))
-
-  // Long horizontal slab 2 (offset)
-  g.add(createSlabBlock({ concreteColor,
-    width: 12, height: 10, depth: 6,
-    x: center.x - 8, z: center.z + 8,
-    essayId: essayIds[2],
-    accentColor: null,
-    windowRows: 4,
-    skin: 'planning-tall',
-  }))
+  addBlocks(g, concreteColor, [
+    // Forward essay block — prominent, closest to plaza
+    { width: 14, height: 8, depth: 6, x: center.x + 6, z: center.z + 12, essayId: essayIds[0], windowRows: 3, skin: 'planning-forward' },
+    // Long horizontal slab 1, stretched: the typology's signature block
+    { width: 22, length: 28, height: 7, depth: 7, x: center.x + 2, z: center.z - 4, essayId: essayIds[1], windowRows: 3, skin: 'planning-slab' },
+    // Long horizontal slab 2 (offset)
+    { width: 12, height: 10, depth: 6, x: center.x - 8, z: center.z + 8, essayId: essayIds[2], windowRows: 4, skin: 'planning-tall' },
+  ])
+  g.add(buildWalkways(WALKWAYS.Planning, concreteColor))
 
   // Connecting pathway
   addPath(g, center.x - 2, center.z + 1, 6, 16)
@@ -266,36 +307,14 @@ function buildCourtyard(center, essayIds, concreteColor) {
   const rng = makeRng(202)
   addEstateGround(g, center, 1)
 
-  // Three blocks forming a U, opening toward the center of the pentagon
-  // Back wall (long)
-  g.add(createSlabBlock({ concreteColor,
-    width: 20, height: 5, depth: 5,
-    x: center.x, z: center.z - 6,
-    essayId: essayIds[0],
-    accentColor: null,
-    windowRows: 2,
-    skin: 'community-back',
-  }))
-
-  // Left wing
-  g.add(createSlabBlock({ concreteColor,
-    width: 5, height: 5, depth: 14,
-    x: center.x - 10, z: center.z + 2,
-    essayId: null,
-    accentColor: null,
-    windowRows: 2,
-    skin: 'community-left',
-  }))
-
-  // Right wing (essay building, with sage accent)
-  g.add(createSlabBlock({ concreteColor,
-    width: 5, height: 6, depth: 14,
-    x: center.x + 10, z: center.z + 2,
-    essayId: essayIds[1],
-    accentColor: COLORS.sage,
-    windowRows: 3,
-    skin: 'community-right',
-  }))
+  // Three blocks forming a U, opening toward the center of the pentagon;
+  // the wings' decks face into the courtyard.
+  addBlocks(g, concreteColor, [
+    { width: 20, height: 5, depth: 5, x: center.x, z: center.z - 6, essayId: essayIds[0], windowRows: 2, skin: 'community-back' },
+    { width: 5, height: 5, depth: 14, x: center.x - 10, z: center.z + 2, essayId: null, windowRows: 2, skin: 'community-left', deckSide: 1 },
+    { width: 5, height: 6, depth: 14, x: center.x + 10, z: center.z + 2, essayId: essayIds[1], windowRows: 3, skin: 'community-right', deckSide: -1 },
+  ])
+  g.add(buildWalkways(WALKWAYS.Community, concreteColor))
 
   // Courtyard ground (lighter concrete)
   addPath(g, center.x, center.z + 2, 18, 12)
@@ -314,35 +333,15 @@ function buildLShape(center, essayIds, concreteColor) {
   const rng = makeRng(303)
   addEstateGround(g, center, 2)
 
-  // Horizontal wing
-  g.add(createSlabBlock({ concreteColor,
-    width: 22, height: 4, depth: 6,
-    x: center.x + 2, z: center.z - 3,
-    essayId: essayIds[0],
-    accentColor: null,
-    windowRows: 2,
-    skin: 'economy-long',
-  }))
-
-  // Vertical wing (perpendicular, with terracotta)
-  g.add(createSlabBlock({ concreteColor,
-    width: 6, height: 7, depth: 16,
-    x: center.x - 8, z: center.z + 5,
-    essayId: essayIds[1],
-    accentColor: COLORS.terracotta,
-    windowRows: 3,
-    skin: 'economy-wing',
-  }))
-
-  // Corner junction — small connecting block
-  g.add(createSlabBlock({ concreteColor,
-    width: 6, height: 5, depth: 6,
-    x: center.x - 8, z: center.z - 3,
-    essayId: null,
-    accentColor: COLORS.concreteDark,
-    windowRows: 2,
-    skin: 'economy-corner',
-  }))
+  addBlocks(g, concreteColor, [
+    // Horizontal wing
+    { width: 22, height: 4, depth: 6, x: center.x + 2, z: center.z - 3, essayId: essayIds[0], windowRows: 2, skin: 'economy-long' },
+    // Vertical wing; its decks face into the L
+    { width: 6, height: 7, depth: 16, x: center.x - 8, z: center.z + 5, essayId: essayIds[1], windowRows: 3, skin: 'economy-wing', deckSide: 1 },
+    // Corner junction — the hinge of the L, so no decks of its own
+    { width: 6, height: 5, depth: 6, x: center.x - 8, z: center.z - 3, essayId: null, windowRows: 2, skin: 'economy-corner', decks: false },
+  ])
+  g.add(buildWalkways(WALKWAYS.Economy, concreteColor))
 
   addPath(g, center.x + 2, center.z + 5, 10, 8)
   addEstateTrees(g, center, 8, rng, 2)
@@ -358,42 +357,13 @@ function buildTowerCluster(center, essayIds, concreteColor) {
   const rng = makeRng(404)
   addEstateGround(g, center, 3)
 
-  // Tall tower
-  g.add(createSlabBlock({ concreteColor,
-    width: 8, height: 18, depth: 8,
-    x: center.x - 2, z: center.z - 2,
-    essayId: essayIds[0],
-    accentColor: null,
-    windowRows: 6,
-    skin: 'time-tower',
-  }))
-
-  // Low podium block wrapping the base
-  g.add(createSlabBlock({ concreteColor,
-    width: 16, height: 4, depth: 10,
-    x: center.x + 2, z: center.z + 6,
-    essayId: essayIds[1],
-    accentColor: COLORS.sage,
-    windowRows: 2,
-    skin: 'time-podium',
-  }))
-
-  // Walkway bridge (raised slab connecting tower to podium)
-  const bridgeGeo = new THREE.BoxGeometry(4, 0.4, 8)
-  const bridge = new THREE.Mesh(bridgeGeo, getMaterial(COLORS.concreteDark))
-  bridge.position.set(center.x - 2, 4.2, center.z + 2)
-  bridge.castShadow = true
-  g.add(bridge)
-  skinBox(bridge, 'time-bridge', { py: 'surface', px: 'parapet', nx: 'parapet', pz: 'parapet', nz: 'parapet' })
-
-  // Bridge supports
-  for (const offset of [-2.5, 2.5]) {
-    const pillarGeo = new THREE.BoxGeometry(0.5, 4, 0.5)
-    const pillar = new THREE.Mesh(pillarGeo, getMaterial(COLORS.concreteDark))
-    pillar.position.set(center.x - 2, 2, center.z + 2 + offset)
-    pillar.castShadow = true
-    g.add(pillar)
-  }
+  addBlocks(g, concreteColor, [
+    // Tall tower
+    { width: 8, height: 18, depth: 8, x: center.x - 2, z: center.z - 2, essayId: essayIds[0], windowRows: 6, skin: 'time-tower' },
+    // Low podium block wrapping the base
+    { width: 16, height: 4, depth: 10, x: center.x + 2, z: center.z + 6, essayId: essayIds[1], windowRows: 2, skin: 'time-podium' },
+  ])
+  g.add(buildWalkways(WALKWAYS.Time, concreteColor))
 
   addPath(g, center.x + 4, center.z - 2, 8, 6)
   addEstateTrees(g, center, 10, rng, 3)
@@ -410,34 +380,13 @@ function buildTerraced(center, essayIds, concreteColor) {
   addEstateGround(g, center, 4)
 
   // Three cascading blocks, each lower and closer to center
-  g.add(createSlabBlock({ concreteColor,
-    width: 18, height: 7, depth: 5,
-    x: center.x, z: center.z - 6,
-    essayId: essayIds[0],
-    accentColor: null,
-    windowRows: 3,
-    skin: 'memory-top',
-  }))
-
-  const midSlab = createSlabBlock({ concreteColor,
-    width: 16, height: 5, depth: 5,
-    x: center.x + 1, z: center.z,
-    essayId: null,
-    accentColor: COLORS.concreteDark,
-    windowRows: 2,
-    skin: 'memory-mid',
-  })
-  midSlab.rotation.y = 0.04  // slight rotation for spatial tension
-  g.add(midSlab)
-
-  g.add(createSlabBlock({ concreteColor,
-    width: 14, height: 3.5, depth: 5,
-    x: center.x + 2, z: center.z + 6,
-    essayId: essayIds[1],
-    accentColor: COLORS.terracotta,
-    windowRows: 1,
-    skin: 'memory-low',
-  }))
+  addBlocks(g, concreteColor, [
+    { width: 18, height: 7, depth: 5, x: center.x, z: center.z - 6, essayId: essayIds[0], windowRows: 3, skin: 'memory-top' },
+    // Slight rotation for spatial tension
+    { width: 16, height: 5, depth: 5, x: center.x + 1, z: center.z, essayId: null, windowRows: 2, skin: 'memory-mid', rotationY: 0.04 },
+    { width: 14, height: 3.5, depth: 5, x: center.x + 2, z: center.z + 6, essayId: essayIds[1], windowRows: 1, skin: 'memory-low' },
+  ])
+  g.add(buildWalkways(WALKWAYS.Memory, concreteColor))
 
   // Connecting stairs between levels (decorative)
   for (let step = 0; step < 4; step++) {
@@ -461,335 +410,104 @@ function buildTerraced(center, essayIds, concreteColor) {
 
 // ── Shared building primitives ──────────────────────────
 
-function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, accentColor, windowRows, skin }) {
+// Builds an estate's blocks together, so each can see its neighbours.
+function addBlocks(g, concreteColor, blocks) {
+  const cfgs = blocks.map((b) => ({ concreteColor, ...b }))
+  for (const cfg of cfgs) g.add(createSlabBlock(cfg, cfgs))
+}
+
+// One block: the exaggerated typology (src/typology.js) plus the things
+// every block keeps: essay entrance and glow, plinth, roof dish, and the
+// zoomed-in labels. Built in the typology's frame, so wings turned to face
+// their courtyard carry everything round with them.
+function createSlabBlock(cfg, estateBlocks) {
+  const { x, z, height, essayId, windowRows, rotationY = 0 } = cfg
   const building = new THREE.Group()
-  // An archive skin's photos already show windows, panels and lights, so the
-  // painted-on versions of those are left off; the 3D form stays.
-  const painted = !skin
-  const parts = {}
   building.position.set(x, 0, z)
-
-  // Main body (uses estate-specific concrete tint)
-  const bodyGeo = new THREE.BoxGeometry(width, height, depth)
-  const body = new THREE.Mesh(bodyGeo, getMaterial(concreteColor || COLORS.concrete))
-  body.position.y = height / 2
-  body.castShadow = true
-  body.receiveShadow = true
-  body.userData.constructionPhase = 2
-  building.add(body)
-  parts.body = body
-
-  // Roof slab (overhang)
-  const roofGeo = new THREE.BoxGeometry(width + 0.8, 0.35, depth + 0.8)
-  const roof = new THREE.Mesh(roofGeo, getMaterial(COLORS.concreteDark))
-  roof.position.y = height + 0.175
-  roof.castShadow = true
-  roof.userData.constructionPhase = 3
-  building.add(roof)
-  parts.roof = roof
-
-  // ── Window strips ─────────────────────────────────────
-  for (let row = 0; painted && row < windowRows; row++) {
-    const wy = 1.5 + row * (height - 1.5) / windowRows
-    const windowGeo = new THREE.BoxGeometry(width - 1.5, 0.5, 0.15)
-    const windowMat = getMaterial(COLORS.windowGlass)
-
-    const wFront = new THREE.Mesh(windowGeo, windowMat)
-    wFront.position.set(0, wy, depth / 2 + 0.08)
-    wFront.userData.constructionPhase = 3
-    building.add(wFront)
-
-    const wBack = new THREE.Mesh(windowGeo, windowMat)
-    wBack.position.set(0, wy, -depth / 2 - 0.08)
-    wBack.userData.constructionPhase = 3
-    building.add(wBack)
-  }
-
-  // ── Balcony slabs (front face, every other floor) ─────
-  const floorHeight = (height - 1) / Math.max(windowRows, 1)
-  if (width > 8) {
-    const balconyCount = Math.floor(width / 5)
-    for (let row = 0; row < windowRows; row += 2) {
-      const by = 1.5 + row * (height - 1.5) / windowRows - 0.1
-      for (let b = 0; b < balconyCount; b++) {
-        const bx = -width / 2 + 2.5 + b * (width / balconyCount)
-        // Balcony slab
-        const slabGeo = new THREE.BoxGeometry(2.2, 0.15, 1.2)
-        const slab = new THREE.Mesh(slabGeo, getMaterial(COLORS.concreteLight))
-        slab.position.set(bx, by, depth / 2 + 0.6)
-        slab.castShadow = true
-        slab.userData.constructionPhase = 4
-        building.add(slab)
-        // Balcony railing (thin strip)
-        const railGeo = new THREE.BoxGeometry(2.2, 0.6, 0.08)
-        const rail = new THREE.Mesh(railGeo, getMaterial(COLORS.concreteDark))
-        rail.position.set(bx, by + 0.35, depth / 2 + 1.15)
-        rail.userData.constructionPhase = 4
-        building.add(rail)
-      }
-    }
-  }
-
-  // ── Deck-access walkway (back face, continuous) ───────
-  if (height > 4 && width > 10) {
-    const walkwayY = Math.min(height * 0.6, 4)
-    const walkGeo = new THREE.BoxGeometry(width + 1, 0.2, 1.5)
-    const walk = new THREE.Mesh(walkGeo, getMaterial(COLORS.concreteLight))
-    walk.position.set(0, walkwayY, -depth / 2 - 0.75)
-    walk.castShadow = true
-    walk.userData.constructionPhase = 4
-    building.add(walk)
-    parts.walk = walk
-    // Walkway railing
-    const walkRailGeo = new THREE.BoxGeometry(width + 1, 0.5, 0.06)
-    const walkRail = new THREE.Mesh(walkRailGeo, getMaterial(COLORS.concreteDark))
-    walkRail.position.set(0, walkwayY + 0.3, -depth / 2 - 1.45)
-    walkRail.userData.constructionPhase = 4
-    building.add(walkRail)
-    parts.walkRail = walkRail
-    // Support columns under walkway
-    const colSpacing = Math.max(4, width / 4)
-    for (let cx = -width / 2; cx <= width / 2; cx += colSpacing) {
-      const colGeo = new THREE.BoxGeometry(0.3, walkwayY, 0.3)
-      const col = new THREE.Mesh(colGeo, getMaterial(COLORS.concreteDark))
-      col.position.set(cx, walkwayY / 2, -depth / 2 - 0.75)
-      col.castShadow = true
-      col.userData.constructionPhase = 4
-      building.add(col)
-    }
-  }
-
-  // ── External stairwell (on one side) ──────────────────
-  if (height > 5) {
-    const stairX = width / 2 + 0.8
-    const stairDepth = Math.min(depth * 0.5, 3)
-    // Stair tower
-    const stairGeo = new THREE.BoxGeometry(1.6, height, stairDepth)
-    const stair = new THREE.Mesh(stairGeo, getMaterial(COLORS.concreteDark))
-    stair.position.set(stairX, height / 2, 0)
-    stair.castShadow = true
-    stair.userData.constructionPhase = 4
-    building.add(stair)
-    parts.stair = stair
-    // Stair tower cap
-    const stairCapGeo = new THREE.BoxGeometry(2, 0.25, stairDepth + 0.4)
-    const stairCap = new THREE.Mesh(stairCapGeo, getMaterial(COLORS.concreteDark))
-    stairCap.position.set(stairX, height + 0.125, 0)
-    stairCap.userData.constructionPhase = 4
-    building.add(stairCap)
-  }
-
-  // ── Panel lines / expansion joints (surface detail) ───
-  const panelMat = getMaterial(COLORS.concreteDark)
-  // Horizontal panel lines on front face
-  const panelLineSpacing = Math.max(2, height / 3)
-  for (let py = panelLineSpacing; painted && py < height; py += panelLineSpacing) {
-    const lineGeo = new THREE.BoxGeometry(width, 0.04, 0.12)
-    const line = new THREE.Mesh(lineGeo, panelMat)
-    line.position.set(0, py, depth / 2 + 0.06)
-    line.userData.constructionPhase = 5
-    building.add(line)
-  }
-  // Vertical panel joints on front face
-  const vjointSpacing = Math.max(3, width / 5)
-  for (let px = -width / 2 + vjointSpacing; painted && px < width / 2; px += vjointSpacing) {
-    const jointGeo = new THREE.BoxGeometry(0.04, height, 0.12)
-    const joint = new THREE.Mesh(jointGeo, panelMat)
-    joint.position.set(px, height / 2, depth / 2 + 0.06)
-    joint.userData.constructionPhase = 5
-    building.add(joint)
-  }
-
-  // ── Drainage pipe (one side) ──────────────────────────
-  if (height > 4) {
-    const pipeGeo = new THREE.CylinderGeometry(0.08, 0.08, height + 0.5, 4)
-    const pipe = new THREE.Mesh(pipeGeo, getMaterial(COLORS.concreteDark))
-    pipe.position.set(-width / 2 - 0.15, height / 2, depth / 2 - 0.5)
-    pipe.userData.constructionPhase = 5
-    building.add(pipe)
-  }
-
-  // ── Accent panel ──────────────────────────────────────
-  if (painted && accentColor && accentColor !== COLORS.concreteDark) {
-    const accentGeo = new THREE.BoxGeometry(width * 0.3, height - 0.5, 0.2)
-    const accent = new THREE.Mesh(accentGeo, getMaterial(accentColor))
-    accent.position.set(width * 0.25, height / 2, depth / 2 + 0.12)
-    accent.userData.constructionPhase = 5
-    building.add(accent)
-  }
+  building.rotation.y = rotationY
+  const frame = new THREE.Group()
+  building.add(frame)
+  const shape = buildTypology(frame, cfg, estateBlocks)
+  const { length: width, depth } = shape
+  const front = depth / 2
 
   // ── Entrance recess (essay buildings) ─────────────────
   if (essayId) {
-    const entranceGeo = new THREE.BoxGeometry(2.5, 3.5, 1.2)
-    const entrance = new THREE.Mesh(entranceGeo, getMaterial(COLORS.windowDark))
-    entrance.position.set(0, 1.75, depth / 2 - 0.4)
+    const entrance = new THREE.Mesh(new THREE.BoxGeometry(2.5, 3.5, 1.2), getMaterial(COLORS.windowDark))
+    entrance.position.set(0, 1.75, front - 0.4)
     entrance.userData.constructionPhase = 3
-    building.add(entrance)
-    // Entrance canopy
-    const canopyGeo = new THREE.BoxGeometry(3.5, 0.15, 1.8)
-    const canopy = new THREE.Mesh(canopyGeo, getMaterial(COLORS.concreteDark))
-    canopy.position.set(0, 3.6, depth / 2 + 0.2)
+    frame.add(entrance)
+    const canopy = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.15, 1.8), getMaterial(COLORS.concreteDark))
+    canopy.position.set(0, 3.6, front + 0.2)
     canopy.castShadow = true
     canopy.userData.constructionPhase = 3
-    building.add(canopy)
+    frame.add(canopy)
 
     // Warm entrance light — visible at distance as a discovery signal
-    // Glowing panel inside the recess (pulsing)
-    const glowGeo = new THREE.BoxGeometry(2.0, 2.8, 0.1)
-    const glowMat = new THREE.MeshBasicMaterial({
-      color: 0xFFD8A0,
-      transparent: true,
-      opacity: 0.5,
-    })
-    const glow = new THREE.Mesh(glowGeo, glowMat)
-    glow.position.set(0, 1.6, depth / 2 - 0.9)
+    const glow = new THREE.Mesh(new THREE.BoxGeometry(2.0, 2.8, 0.1),
+      new THREE.MeshBasicMaterial({ color: 0xFFD8A0, transparent: true, opacity: 0.5 }))
+    glow.position.set(0, 1.6, front - 0.9)
     glow.userData.phase = Math.abs(x * 3.7 + z * 2.1) % (Math.PI * 2)
     glow.userData.constructionPhase = 3
-    building.add(glow)
+    frame.add(glow)
     entranceGlows.push(glow)
 
     // Light spill on the ground in front of entrance
-    const spillGeo = new THREE.PlaneGeometry(3.0, 2.5)
-    const spillMat = new THREE.MeshBasicMaterial({
-      color: 0xFFD8A0,
-      transparent: true,
-      opacity: 0.2,
-    })
-    const spill = new THREE.Mesh(spillGeo, spillMat)
+    const spill = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 2.5),
+      new THREE.MeshBasicMaterial({ color: 0xFFD8A0, transparent: true, opacity: 0.2 }))
     spill.rotation.x = -Math.PI / 2
-    spill.position.set(0, 0.02, depth / 2 + 1.2)
+    spill.position.set(0, 0.02, front + 1.2)
     spill.userData.constructionPhase = 3
-    building.add(spill)
+    frame.add(spill)
   }
 
   // ── Base plinth ───────────────────────────────────────
-  const plinthGeo = new THREE.BoxGeometry(width + 0.3, 0.3, depth + 0.3)
-  const plinth = new THREE.Mesh(plinthGeo, getMaterial(COLORS.concreteDark))
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(width + 0.3, 0.3, depth + 0.3), getMaterial(COLORS.concreteDark))
   plinth.position.y = 0.15
   plinth.receiveShadow = true
   plinth.userData.constructionPhase = 1
-  building.add(plinth)
-
-  // ── Lit windows (warm glow, random selection) ─────────
-  const litWindowMat = new THREE.MeshLambertMaterial({
-    color: 0xFFE8A0,
-    emissive: 0xFFD870,
-    emissiveIntensity: 0.4,
-    transparent: true,
-    opacity: 0.85,
-  })
-  const litSeed = Math.abs(x * 1000 + z * 7) | 0
-  let litRng = litSeed
-  function litRand() {
-    litRng = (litRng * 16807) % 2147483647
-    return (litRng - 1) / 2147483646
-  }
-  for (let row = 0; row < windowRows; row++) {
-    const wy = 1.5 + row * (height - 1.5) / windowRows
-    const winCount = Math.floor(width / 3)
-    for (let w = 0; w < winCount; w++) {
-      if (litRand() > 0.35) continue // ~35% of windows lit
-      const wx = -width / 2 + 1.5 + w * (width / winCount)
-      const litGeo = new THREE.BoxGeometry(1.0, 0.4, 0.08)
-      const lit = new THREE.Mesh(litGeo, litWindowMat)
-      lit.position.set(wx, wy, depth / 2 + 0.14)
-      lit.userData.constructionPhase = 6
-      // Still drawn from the RNG when skinned, so the dish and washing line
-      // below come out the same as before.
-      if (painted) building.add(lit)
-    }
-  }
+  frame.add(plinth)
 
   // ── Satellite dish (on roof, larger buildings) ────────
-  if (height > 4 && litRand() > 0.3) {
-    const dishGeo = new THREE.CircleGeometry(0.35, 6)
-    const dishMat = getMaterial(COLORS.concreteLight)
-    const dish = new THREE.Mesh(dishGeo, dishMat)
-    dish.position.set(width * 0.3, height + 0.5, depth * 0.2)
+  let seed = Math.abs(x * 1000 + z * 7) | 0
+  const rand = () => (seed = (seed * 16807) % 2147483647, (seed - 1) / 2147483646)
+  if (height > 4 && rand() > 0.3) {
+    const dish = new THREE.Mesh(new THREE.CircleGeometry(0.35, 6), getMaterial(COLORS.concreteLight))
+    dish.position.set(width * 0.3, height + 0.9, depth * 0.2)
     dish.rotation.x = -0.6
     dish.rotation.y = 0.3
     dish.userData.constructionPhase = 6
-    building.add(dish)
-    // Dish arm
-    const armGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.8, 4)
-    const arm = new THREE.Mesh(armGeo, getMaterial(COLORS.concreteDark))
-    arm.position.set(width * 0.3, height + 0.4, depth * 0.2)
+    frame.add(dish)
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 4), getMaterial(COLORS.concreteDark))
+    arm.position.set(width * 0.3, height + 0.8, depth * 0.2)
     arm.rotation.z = 0.3
     arm.userData.constructionPhase = 6
-    building.add(arm)
-  }
-
-  // ── Washing line (between balconies, if building is wide) ──
-  if (width > 12 && windowRows >= 2) {
-    const lineY = 1.5 + 1 * (height - 1.5) / windowRows + 0.6
-    const lineMat = new THREE.LineBasicMaterial({ color: 0xCCBBAA })
-    const lineStart = new THREE.Vector3(-width * 0.3, lineY, depth / 2 + 1.0)
-    const lineEnd = new THREE.Vector3(width * 0.3, lineY, depth / 2 + 1.0)
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([lineStart, lineEnd])
-    const washLine = new THREE.Line(lineGeo, lineMat)
-    washLine.userData.constructionPhase = 6
-    building.add(washLine)
-    // Hanging items (small rectangles)
-    for (let li = 0; li < 4; li++) {
-      if (litRand() > 0.6) continue
-      const lx = -width * 0.25 + li * (width * 0.5 / 4)
-      const clothGeo = new THREE.PlaneGeometry(0.4, 0.3)
-      const clothMat = new THREE.MeshLambertMaterial({
-        color: litRand() > 0.5 ? 0xE8E0D0 : 0xC8B8A0,
-        side: THREE.DoubleSide,
-      })
-      const cloth = new THREE.Mesh(clothGeo, clothMat)
-      cloth.position.set(lx, lineY - 0.2, depth / 2 + 1.0)
-      cloth.userData.constructionPhase = 6
-      building.add(cloth)
-    }
+    frame.add(arm)
   }
 
   // ── LOD details (visible only when zoomed in) ────────
-  // Door numbers on ground floor
+  const lod = (plane, pos, ry = 0) => {
+    plane.position.set(...pos)
+    plane.rotation.y = ry
+    plane.visible = false
+    plane.userData.constructionPhase = 7
+    frame.add(plane)
+    lodMeshes.push(plane)
+  }
   const doorCount = Math.max(1, Math.floor(width / 4))
   for (let d = 0; d < doorCount; d++) {
-    const doorX = -width / 2 + 2 + d * ((width - 2) / doorCount)
-    const numPlane = createTextPlane(`${d + 1}`, 0.4, 0.35, '#5A4A3A', '#D4C9A8')
-    numPlane.position.set(doorX, 1.3, depth / 2 + 0.16)
-    numPlane.visible = false
-    numPlane.userData.constructionPhase = 7
-    building.add(numPlane)
-    lodMeshes.push(numPlane)
+    lod(createTextPlane(`${d + 1}`, 0.4, 0.35, '#5A4A3A', '#D4C9A8'), [-width / 2 + 2 + d * ((width - 2) / doorCount), 1.3, front + 0.16])
   }
-
-  // Floor number markers (side face)
   for (let row = 0; row < windowRows; row++) {
-    const fy = 1.5 + row * (height - 1.5) / windowRows
-    const floorPlane = createTextPlane(`L${row}`, 0.35, 0.25, '#8A8278', '#BEB8AC')
-    floorPlane.position.set(width / 2 + 0.16, fy, 0)
-    floorPlane.rotation.y = Math.PI / 2
-    floorPlane.visible = false
-    floorPlane.userData.constructionPhase = 7
-    building.add(floorPlane)
-    lodMeshes.push(floorPlane)
+    lod(createTextPlane(`L${row}`, 0.35, 0.25, '#8A8278', '#BEB8AC'), [width / 2 + 0.16, 1.5 + row * (height - 1.5) / windowRows, 0], Math.PI / 2)
   }
-
-  // Essay title on facade (essay buildings only)
   if (essayId) {
     const titleLabel = essayId.replace(/-/g, ' ').replace(/\d+$/, '').trim().toUpperCase()
-    const titlePlane = createTextPlane(titleLabel, 3.0, 0.4, '#C4785A', '#E8E0D0')
-    titlePlane.position.set(0, 3.95, depth / 2 + 0.2)
-    titlePlane.visible = false
-    titlePlane.userData.constructionPhase = 7
-    building.add(titlePlane)
-    lodMeshes.push(titlePlane)
-
-    // Lintel inscription above entrance
-    const lintelPlane = createTextPlane('EST. MMXXVI', 2.0, 0.25, '#6A6258', '#C8BCA8')
-    lintelPlane.position.set(0, 3.55, depth / 2 + 0.22)
-    lintelPlane.visible = false
-    lintelPlane.userData.constructionPhase = 7
-    building.add(lintelPlane)
-    lodMeshes.push(lintelPlane)
+    lod(createTextPlane(titleLabel, 3.0, 0.4, '#C4785A', '#E8E0D0'), [0, 3.95, front + 0.2])
+    lod(createTextPlane('EST. MMXXVI', 2.0, 0.25, '#6A6258', '#C8BCA8'), [0, 3.55, front + 0.22])
   }
 
-  if (skin) addArchiveSkin(skin, parts)
+  building.userData.typology = { skin: cfg.skin, ...shape }
 
   // Mark clickable if it has an essay
   if (essayId) {

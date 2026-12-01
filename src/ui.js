@@ -191,8 +191,10 @@ export class UISystem {
       html += `<div class="library-estate-group">
         <div class="library-estate-name">${name}</div>`
       for (const essay of grouped[name]) {
-        html += `<div class="library-essay-item" data-essay-id="${essay.id}">
-          <div class="library-essay-title">${escapeHtml(essay.title)}</div>
+        // Essays still being written are marked, not hidden; their text is left alone.
+        const draft = isDraft(essay)
+        html += `<div class="library-essay-item${draft ? ' draft' : ''}" data-essay-id="${essay.id}">
+          <div class="library-essay-title">${escapeHtml(essay.title)}${draft ? '<span class="draft-mark">In progress</span>' : ''}</div>
           <div class="library-essay-author">by ${escapeHtml(essay.author)}</div>
         </div>`
       }
@@ -219,6 +221,38 @@ export class UISystem {
       this._libraryPanel.classList.remove('open')
       this._libraryToggle.classList.remove('active')
     })
+  }
+
+  // ── View controls ─────────────────────────────────────
+
+  setupViewControls(camera) {
+    const bar = document.getElementById('view-controls')
+    const status = document.getElementById('view-status')
+    const hint = document.getElementById('view-hint')
+    const actions = {
+      overview: () => camera.overview(),
+      along: () => camera.walkway('along'),
+      across: () => camera.walkway('across'),
+      prev: () => camera.stepWalkway(-1),
+      next: () => camera.stepWalkway(1),
+      left: () => camera.rotate(-1),
+      right: () => camera.rotate(1),
+    }
+    bar.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-view]')
+      if (btn) actions[btn.dataset.view]()
+    })
+    const render = (view) => {
+      bar.querySelectorAll('.vc-mode').forEach((b) => b.classList.toggle('active', b.dataset.view === view.mode))
+      const walking = view.mode === 'along' || view.mode === 'across'
+      bar.classList.toggle('walking', walking)
+      status.textContent = walking && view.walkways ? `${view.estate} · walkway ${view.walkway + 1} of ${view.walkways}` : view.estate || ''
+    }
+    camera.onViewChange(render)
+    render(camera.view)
+    // The hint goes once someone has moved the camera themselves.
+    const dismiss = () => hint.classList.add('gone')
+    for (const ev of ['wheel', 'pointerdown', 'keydown']) window.addEventListener(ev, dismiss, { once: true })
   }
 
   // ── Economy controls ──────────────────────────────────
@@ -281,6 +315,11 @@ export class UISystem {
 }
 
 // ── Utilities ─────────────────────────────────────────────
+
+// An essay whose body is still the placeholder.
+function isDraft(essay) {
+  return !essay.html && /^\s*\[MORE WORK TO BE DONE\]\s*$/.test(essay.body || '')
+}
 
 function escapeHtml(str) {
   const div = document.createElement('div')

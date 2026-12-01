@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { scene, startLoop } from './scene.js'
-import { createGround, outerVerts, innerVerts } from './ground.js'
+import { createGround } from './ground.js'
 import { createPlaza, getPlazaTrees, updateMonument } from './plaza.js'
-import { createAllEstates } from './estates.js'
+import { createAllEstates, WALKWAYS } from './estates.js'
 import { createVegetation, getVegetationTrees, getGrassPatches } from './vegetation.js'
 import { createInfrastructure } from './infrastructure.js'
 import { createUrbanContext } from './urban-context.js'
@@ -103,6 +103,8 @@ class CitizensEstate {
 
     // Camera and UI (no interdependencies)
     this._camera = new CameraSystem()
+    // Dev-only handle for the review screenshots (tools/review); not in the build.
+    if (import.meta.env.DEV) window.__citizens = this
     this._ui     = new UISystem()
 
     // Effect wrappers (constructed now; .start()/.stop() called on demand)
@@ -178,7 +180,7 @@ class CitizensEstate {
   // ── Season cycle ──────────────────────────────────────
 
   _buildSeasons() {
-    new SeasonSystem(
+    this._seasons = new SeasonSystem(
       this._allTrees,
       (season, progress) => {
         this._ui.updateSeasonIndicator(season)
@@ -193,37 +195,61 @@ class CitizensEstate {
     )
   }
 
-  // ── Estate navigation buttons ─────────────────────────
+  // ── Estate navigation and camera views ────────────────
 
-  _buildNavigation() {
-    const ESTATE_NAMES = ['Planning', 'Community', 'Economy', 'Time', 'Memory']
-    const estateCenters = {}
-
-    for (let i = 0; i < 5; i++) {
-      const o1 = outerVerts[i]
-      const o2 = outerVerts[(i + 1) % 5]
-      const i1 = innerVerts[i]
-      const i2 = innerVerts[(i + 1) % 5]
-      estateCenters[ESTATE_NAMES[i]] = {
-        x: (o1.x + o2.x + i1.x + i2.x) / 4,
-        z: (o1.z + o2.z + i1.z + i2.z) / 4,
+  // Hands the camera each estate's framing and its walkways (long back decks
+  // and the bridges between blocks), in world coordinates.
+  _estateViews() {
+    const views = {}
+    const box = new THREE.Box3(), size = new THREE.Vector3()
+    for (const [name, group] of Object.entries(this._estates.userData.estateGroups)) {
+      group.updateMatrixWorld(true)
+      const blocks = group.children.filter((b) => b.userData.typology)
+      box.makeEmpty()
+      for (const b of blocks) box.expandByObject(b)
+      const center = box.getCenter(new THREE.Vector3()).setY(0)
+      box.getSize(size)
+      const walkways = []
+      // One deck per block: the longest, on a middle floor, so it's seen in context.
+      for (const b of blocks) {
+        const decks = [...b.userData.typology.decks].sort((p, q) => (q.x1 - q.x0) - (p.x1 - p.x0) || Math.abs(p.y - 3.5) - Math.abs(q.y - 3.5))
+        const d = decks[0]
+        if (!d || d.x1 - d.x0 < 6) continue
+        const frame = b.children[0]
+        const a = frame.localToWorld(new THREE.Vector3(d.x0 + 1, d.y, d.z))
+        const z = frame.localToWorld(new THREE.Vector3(d.x1 - 1, d.y, d.z))
+        walkways.push({ a, b: z, y: d.y, label: `${b.userData.typology.skin} deck` })
+      }
+      // Bridges long enough to look along.
+      for (const [x0, z0, x1, z1, y0, y1 = y0] of WALKWAYS[name]?.spans || []) {
+        if (Math.hypot(x1 - x0, z1 - z0) < 3) continue
+        const a = group.localToWorld(new THREE.Vector3(x0, y0, z0))
+        const b = group.localToWorld(new THREE.Vector3(x1, y1, z1))
+        walkways.push({ a, b, y: (y0 + y1) / 2, label: 'bridge' })
+      }
+      views[name] = {
+        center,
+        outward: center.clone().normalize(),
+        radius: Math.max(size.x, size.z) * 0.62,
+        walkways,
       }
     }
+    return views
+  }
 
-    // The common sits outside the pentagon and has no wedge
-    estateCenters['Common'] = { x: COMMON_CENTER.x, z: COMMON_CENTER.z }
-
+  _buildNavigation() {
+    this._camera.setEstates(this._estateViews())
     const navButtons = document.querySelectorAll('#estate-nav button')
     navButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const name   = btn.dataset.estate
-        const center = estateCenters[name]
-        if (center) {
-          this._camera.panTo(center.x, center.z)
-          navButtons.forEach(b => b.classList.remove('active'))
-          btn.classList.add('active')
-        }
+        const name = btn.dataset.estate
+        if (name === 'Common') this._camera.panTo(COMMON_CENTER.x, COMMON_CENTER.z)
+        else this._camera.frameEstate(name)
       })
+    })
+    this._ui.setupViewControls(this._camera)
+    this._camera.onViewChange((view) => {
+      navButtons.forEach((b) => b.classList.toggle('active', b.dataset.estate === view.estate))
     })
   }
 

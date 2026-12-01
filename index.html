@@ -2,8 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Citizens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -13,6 +15,22 @@
   <div id="vignette"></div>
 
   <div id="season-indicator"></div>
+
+  <div id="view-controls" role="toolbar" aria-label="Views">
+    <button type="button" data-view="overview" class="vc-mode">Overview</button>
+    <span class="vc-group" role="group" aria-label="Walkways">
+      <button type="button" data-view="prev" class="vc-icon" aria-label="Previous walkway">&#9664;</button>
+      <button type="button" data-view="along" class="vc-mode">Along deck</button>
+      <button type="button" data-view="across" class="vc-mode">Across deck</button>
+      <button type="button" data-view="next" class="vc-icon" aria-label="Next walkway">&#9654;</button>
+    </span>
+    <span class="vc-group" role="group" aria-label="Turn">
+      <button type="button" data-view="left" class="vc-icon" aria-label="Turn left">&#8634;</button>
+      <button type="button" data-view="right" class="vc-icon" aria-label="Turn right">&#8635;</button>
+    </span>
+    <span class="vc-status" id="view-status" aria-live="polite"></span>
+  </div>
+  <div id="view-hint">Drag to move · right-drag or two fingers to turn · scroll or pinch to zoom</div>
 
   <nav id="estate-nav">
     <button data-estate="Planning">Planning</button>

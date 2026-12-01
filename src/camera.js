@@ -1,341 +1,449 @@
 import * as THREE from 'three'
 import { onTick } from './scene.js'
 
-// Isometric direction: (1, sqrt(2), 1) normalized
-const ISO_DIR = new THREE.Vector3(1, Math.sqrt(2), 1).normalize()
+// ── Camera ────────────────────────────────────────────────
+// One perspective camera whose lens changes with the view. Overview and
+// estate views use a long lens (12°), which reads almost like the measured,
+// orthographic drawing the site started as: decks stay level and parallel,
+// nothing bends at the edges. Walkway views widen to an eye-level lens, the
+// only way to see a deck *along* its length (an orthographic view collapses
+// it into slivers). A transition animates lens and distance together so the
+// view height at the subject stays put, like a slow dolly-zoom.
+//
+// Pose: target point + azimuth (compass bearing) + elevation (angle above the
+// ground) + zoom (half the view height at the target, in world units) + fov
+// + cut (how much of the scene in front of the target is kept: anything
+// nearer the camera is cut away, like a section drawing, so a deck can be
+// seen side-on without the block in front hiding it).
+//
+// Every input only moves a *goal* pose; the actual pose eases toward it each
+// frame. That one mechanism gives smooth transitions for buttons, keys,
+// drags, pinches and essays alike, and an input arriving mid-transition
+// just redirects it.
+//
+// Views:
+//   overview   the whole site from a gentle three-quarter angle
+//   estate     one estate, from the side that shows its decks
+//   along      looking down the length of a deck or bridge, cut away
+//   across     side-on to the same deck or bridge, cut away
+//
+// Input:
+//   mouse      drag to pan · right-drag or shift-drag to turn · wheel to zoom at the cursor
+//   trackpad   two-finger scroll to pan · pinch to zoom
+//   touch      one finger to pan · two fingers to pinch-zoom and twist to turn
+//   keys       WASD/arrows pan · Q/E turn · +/- zoom · O overview · [ ] previous/next walkway · V along/across
 
-// Screen-space to world-space axis mapping for isometric view
-const SCREEN_RIGHT = new THREE.Vector3(1, 0, -1).normalize()
-const SCREEN_UP    = new THREE.Vector3(-1, 0, -1).normalize()
+const DEG = Math.PI / 180
 
-// ── Constants ─────────────────────────────────────────────
-const ARRIVAL_MS          = 4000
-const ARRIVAL_ZOOM_START  = 110
-const ARRIVAL_ZOOM_END    = 40
-const ARRIVAL_TARGET_START = new THREE.Vector3(65, 0, -35)
-const ARRIVAL_TARGET_END   = new THREE.Vector3(0, 0, 0)
-const ZOOM_MIN             = 10
-const ZOOM_MAX             = 120
-const PAN_SPEED            = 30
-const ESSAY_ZOOM_TARGET    = 13
-const ESSAY_TRANSITION_MS  = 1500
+const LONG_LENS = 12            // degrees: overview, estate, essays
+const OVERVIEW = { az: 45 * DEG, el: 38 * DEG }
+const EL_MIN = 4 * DEG, EL_MAX = 70 * DEG
+const ZOOM_MIN = 2, ZOOM_MAX = 110
+const NO_CUT = 1e6
+const WALK = {
+  // Standing on the deck at eye height, looking along it.
+  along:  { el: 5 * DEG, fov: 62, ahead: 7, eye: 1.6 },
+  // Side-on, with everything more than `cut` in front of the deck removed.
+  across: { el: 16 * DEG, fov: 28, cut: 5 },
+}
+const ESTATE_EL = 32 * DEG
+const ARRIVAL_MS = 3600
+const EASE = 7                 // how quickly the pose catches its goal (per second)
+const PAN_SPEED = 1.1          // keyboard pan, in view-heights per second
+const PANEL_PX = 420           // width the essay panel covers on wide screens
 
-// ── Pure helpers ──────────────────────────────────────────
-
-function easeInOutCubic(t) {
-  return t < 0.5
-    ? 4 * t * t * t
-    : 1 - Math.pow(-2 * t + 2, 3) / 2
+const lerpAngle = (a, b, t) => {
+  let d = (b - a) % (2 * Math.PI)
+  if (d > Math.PI) d -= 2 * Math.PI
+  if (d < -Math.PI) d += 2 * Math.PI
+  return a + d * t
 }
 
-function easeOutCubic(t) {
-  return 1 - Math.pow(1 - t, 3)
+function dirFrom(az, el, out = new THREE.Vector3()) {
+  return out.set(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az))
 }
 
-// Compute ortho zoom needed to fit a bounding box on screen, given
-// the final camera direction and the essay panel stealing pixels.
-function computeZoomToFitBox(boxSize, cameraDir, panelPx, fill) {
+// View height needed to fit a box seen from a direction, leaving `panelPx`
+// of screen width free for the essay panel.
+function zoomToFit(size, dir, panelPx, fill) {
   const aspect = window.innerWidth / window.innerHeight
-  const worldUp = new THREE.Vector3(0, 1, 0)
-  const camX = new THREE.Vector3().crossVectors(worldUp, cameraDir).normalize()
-  const camY = new THREE.Vector3().crossVectors(cameraDir, camX).normalize()
-
-  const hx = boxSize.x / 2, hy = boxSize.y / 2, hz = boxSize.z / 2
-
-  let minR = Infinity, maxR = -Infinity
-  let minU = Infinity, maxU = -Infinity
-  for (let sx = -1; sx <= 1; sx += 2) {
-    for (let sy = -1; sy <= 1; sy += 2) {
-      for (let sz = -1; sz <= 1; sz += 2) {
-        const px = hx * sx, py = hy * sy, pz = hz * sz
-        const r = camX.x * px + camX.y * py + camX.z * pz
-        const u = camY.x * px + camY.y * py + camY.z * pz
-        if (r < minR) minR = r; if (r > maxR) maxR = r
-        if (u < minU) minU = u; if (u > maxU) maxU = u
-      }
-    }
+  const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), dir).normalize()
+  if (right.lengthSq() < 1e-6) right.set(1, 0, 0)
+  const up = new THREE.Vector3().crossVectors(dir, right).normalize()
+  let w = 0, h = 0
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+    const p = new THREE.Vector3(sx * size.x / 2, sy * size.y / 2, sz * size.z / 2)
+    w = Math.max(w, Math.abs(p.dot(right)))
+    h = Math.max(h, Math.abs(p.dot(up)))
   }
-
-  const screenW = maxR - minR
-  const screenH = maxU - minU
-  const zoomH = screenH / (2 * fill)
-  const availFrac = (window.innerWidth - panelPx) / window.innerWidth
-  const zoomW = screenW / (2 * aspect * availFrac * fill)
-  return Math.max(zoomH, zoomW)
+  const avail = Math.max(0.35, (window.innerWidth - panelPx) / window.innerWidth)
+  return Math.max(h / fill, w / (aspect * avail * fill))
 }
 
-// ── Module-level singleton reference ─────────────────────
-// Allows legacy imports (e.g. estates.js) to call getZoom()
-// as a named function without knowing the CameraSystem instance.
 let _instance = null
-
 export function getZoom() { return _instance ? _instance.getZoom() : 40 }
-
-// ── CameraSystem ──────────────────────────────────────────
-// Creates and owns the OrthographicCamera. Manages arrival
-// animation, essay-mode transitions, WASD/drag/scroll controls,
-// and smooth pan. All state is encapsulated as instance vars.
 
 export class CameraSystem {
   constructor() {
-    // Arrival state
-    this._arriving          = true
-    this._arrivalStartTime  = performance.now()
-    this._zoom              = ARRIVAL_ZOOM_START
-    this._cameraDistance    = 200
-    this._target            = ARRIVAL_TARGET_START.clone()
-    this._currentDir        = ISO_DIR.clone()
-
-    // Essay mode state
-    this._essayMode         = false
-    this._essayAnimating    = false
-    this._essayAnimExiting  = false
-    this._preEssayZoom      = 0
-    this._preEssayDistance  = 200
-    this._preEssayTarget    = new THREE.Vector3()
-    this._essayAnimFrom     = { zoom: 0, target: new THREE.Vector3(), dir: new THREE.Vector3(), distance: 200 }
-    this._essayAnimTo       = { zoom: 0, target: new THREE.Vector3(), dir: new THREE.Vector3(), distance: 200 }
-    this._essayAnimStart    = 0
-
-    // Smooth pan state
-    this._panTarget         = null
-
-    // Register singleton so named export getZoom() works
     _instance = this
-
-    // Build camera and register all tick/event handlers
-    this._camera = this._createCamera()
-    this._setupControls()
+    this._pose = { target: new THREE.Vector3(70, 0, -40), az: OVERVIEW.az + 0.5, el: 55 * DEG, zoom: 110, fov: LONG_LENS, cut: NO_CUT }
+    this._goal = { target: new THREE.Vector3(), az: OVERVIEW.az, el: OVERVIEW.el, zoom: this._fitOverviewZoom(), fov: LONG_LENS, cut: NO_CUT }
+    this._arriving = true
+    this._arrivalStart = performance.now()
+    this._essayMode = false
+    this._preEssay = null
+    this._view = { mode: 'overview', estate: null, walkway: 0 }
+    this._estates = {}          // name → { center, outward, walkways: [{ a, b, y, label }] }
+    this._listeners = []
+    this._dir = new THREE.Vector3()
+    this._camera = new THREE.PerspectiveCamera(LONG_LENS, 1, 0.1, 3000)
+    this._apply()
+    this._setupInput()
+    onTick((now, dt) => this._tick(now, dt))
   }
 
   // ── Public API ──────────────────────────────────────────
 
-  get camera()      { return this._camera }
-  isEssayMode()     { return this._essayMode }
-  getZoom()         { return this._zoom }
-  getTarget()       { return this._target }
+  get camera() { return this._camera }
+  isEssayMode() { return this._essayMode }
+  getZoom() { return this._pose.zoom }
+  getTarget() { return this._pose.target }
+  get view() { return { ...this._view, walkways: this._view.estate ? this._estates[this._view.estate]?.walkways.length || 0 : 0 } }
+  onViewChange(fn) { this._listeners.push(fn) }
+
+  // Per-estate data for framing and walkway views, in world coordinates.
+  setEstates(estates) {
+    this._estates = estates
+  }
+
+  overview() {
+    this._setView({ mode: 'overview', estate: null, walkway: 0 })
+    Object.assign(this._goal, { az: OVERVIEW.az, el: OVERVIEW.el, zoom: this._fitOverviewZoom(), fov: LONG_LENS, cut: NO_CUT })
+    this._goal.target.set(0, 0, 0)
+  }
+
+  // Frame one estate from outside, so its back decks and bridges face the camera.
+  frameEstate(name) {
+    const e = this._estates[name]
+    if (!e) return
+    this._setView({ mode: 'estate', estate: name, walkway: 0 })
+    this._goal.target.copy(e.center)
+    this._goal.az = Math.atan2(e.outward.x, e.outward.z) + 30 * DEG
+    this._goal.el = ESTATE_EL
+    this._goal.zoom = Math.max(e.radius * this._mobileFactor(), 12)
+    this._goal.fov = LONG_LENS
+    this._goal.cut = NO_CUT
+  }
+
+  // Look along (or across) walkway `index` of the current estate.
+  walkway(mode, index = this._view.walkway) {
+    const name = this._view.estate || this._nearestEstate()
+    const e = this._estates[name]
+    if (!e || !e.walkways.length) return
+    const n = e.walkways.length
+    const i = ((index % n) + n) % n
+    const w = e.walkways[i]
+    const along = new THREE.Vector3().subVectors(w.b, w.a).setY(0).normalize()
+    const mid = new THREE.Vector3().addVectors(w.a, w.b).multiplyScalar(0.5)
+    const spec = WALK[mode]
+    this._setView({ mode, estate: name, walkway: i })
+    if (mode === 'along') {
+      // Stand at end a, at eye height, and look toward b.
+      const ahead = Math.min(spec.ahead, w.a.distanceTo(w.b) / 2)
+      const rise = (w.b.y - w.a.y) / Math.max(1, w.a.distanceTo(w.b))
+      this._goal.target.copy(w.a).addScaledVector(along, ahead).setY(w.a.y + spec.eye + rise * ahead)
+      this._goal.az = Math.atan2(-along.x, -along.z)
+      this._goal.zoom = ahead * Math.tan((spec.fov / 2) * DEG) / Math.cos(spec.el)
+      this._goal.cut = NO_CUT
+    } else {
+      // Side-on from the outer side of the deck (away from the estate centre).
+      const side = new THREE.Vector3(along.z, 0, -along.x)
+      if (side.dot(new THREE.Vector3().subVectors(mid, e.center)) < 0) side.negate()
+      this._goal.target.set(mid.x, (w.a.y + w.b.y) / 2 + 0.6, mid.z)
+      this._goal.az = Math.atan2(side.x, side.z)
+      this._goal.zoom = Math.max(4.5, w.a.distanceTo(w.b) / (2.1 * this._aspect()))
+      this._goal.cut = spec.cut
+    }
+    this._goal.el = spec.el
+    this._goal.fov = spec.fov
+  }
+
+  stepWalkway(delta) {
+    const mode = this._view.mode === 'across' ? 'across' : 'along'
+    this.walkway(mode, this._view.walkway + delta)
+  }
+
+  toggleAcross() {
+    this.walkway(this._view.mode === 'along' ? 'across' : 'along')
+  }
+
+  rotate(steps) {
+    // Quarter-turns from estate and overview views; finer from walkway views.
+    this._goal.az += steps * (this._view.mode === 'overview' || this._view.mode === 'estate' ? 45 : 20) * DEG
+    if (this._view.mode === 'along' || this._view.mode === 'across') this._freeView()
+  }
+
+  zoomBy(factor) {
+    this._goal.zoom = THREE.MathUtils.clamp(this._goal.zoom * factor, ZOOM_MIN, ZOOM_MAX)
+  }
+
+  panTo(x, z) {
+    if (this._essayMode) return
+    this._goal.target.set(x, 0, z)
+  }
 
   enterEssayMode(worldPos, options = {}) {
-    if (this._essayMode || this._arriving) return
-    this._essayMode        = true
-    this._essayAnimating   = true
-    this._essayAnimExiting = false
+    if (this._essayMode) return
+    this._arriving = false
+    this._essayMode = true
+    this._preEssay = { ...this._goal, target: this._goal.target.clone() }
 
-    this._preEssayZoom     = this._zoom
-    this._preEssayDistance = this._cameraDistance
-    this._preEssayTarget.copy(this._target)
-
-    const toCenter  = new THREE.Vector3(-worldPos.x, 0, -worldPos.z).normalize()
-    const essayDir  = options.direction
+    const toCenter = new THREE.Vector3(-worldPos.x, 0, -worldPos.z).normalize()
+    const dir = options.direction
       ? options.direction.clone().normalize()
       : options.frontal
-        ? toCenter.clone().normalize()
-        : new THREE.Vector3(toCenter.x, 0.35, toCenter.z).normalize()
-    const essayScreenRight = new THREE.Vector3(essayDir.z, 0, -essayDir.x).normalize()
+        ? toCenter.clone()
+        : new THREE.Vector3(toCenter.x, 0.42, toCenter.z).normalize()
+    const panel = this._panelPx()
+    let zoom = options.buildingSize
+      ? zoomToFit(options.buildingSize, dir, panel, 0.8)
+      : options.buildingHeight ? options.buildingHeight / 1.5 : 13
+    zoom = Math.min(zoom, ZOOM_MAX)
+    // Frontal essays keep only the foreground strip in front of the subject.
+    const cut = options.frontal ? Math.max(8, Math.hypot(worldPos.x, worldPos.z) * 0.35) : NO_CUT
 
-    let targetZoom     = ESSAY_ZOOM_TARGET
-    let targetDistance = 200
+    // Shift the subject left so the panel doesn't cover it.
+    const screenRight = new THREE.Vector3(dir.z, 0, -dir.x).normalize()
+    const target = worldPos.clone().add(screenRight.multiplyScalar((panel / window.innerHeight) * zoom))
+    target.y = options.buildingCenterY ?? (options.frontal ? 9 : 4)
 
-    if (options.buildingSize) {
-      targetZoom = computeZoomToFitBox(options.buildingSize, essayDir, 420, 0.80)
-    } else if (options.buildingHeight) {
-      targetZoom = options.buildingHeight / (2 * 0.75)
-    }
-
-    if (options.frontal) {
-      const distToCenter = Math.sqrt(worldPos.x * worldPos.x + worldPos.z * worldPos.z)
-      targetDistance = Math.max(8, distToCenter * 0.35)
-    }
-
-    const panelOffset  = 420 * targetZoom / window.innerHeight
-    const offsetTarget = worldPos.clone().add(essayScreenRight.multiplyScalar(panelOffset))
-    offsetTarget.y = options.buildingCenterY !== undefined
-      ? options.buildingCenterY
-      : (options.frontal ? 9 : 4)
-
-    this._essayAnimFrom.zoom = this._zoom
-    this._essayAnimFrom.target.copy(this._target)
-    this._essayAnimFrom.dir.copy(this._currentDir)
-    this._essayAnimFrom.distance = this._cameraDistance
-    this._essayAnimTo.zoom = targetZoom
-    this._essayAnimTo.target.copy(offsetTarget)
-    this._essayAnimTo.dir.copy(essayDir)
-    this._essayAnimTo.distance = targetDistance
-    this._essayAnimStart = performance.now()
+    Object.assign(this._goal, { az: Math.atan2(dir.x, dir.z), el: Math.asin(THREE.MathUtils.clamp(dir.y, -1, 1)), zoom, fov: LONG_LENS, cut })
+    this._goal.target.copy(target)
   }
 
   exitEssayMode() {
     if (!this._essayMode) return
-    this._essayAnimating   = true
-    this._essayAnimExiting = true
-
-    this._essayAnimFrom.zoom = this._zoom
-    this._essayAnimFrom.target.copy(this._target)
-    this._essayAnimFrom.dir.copy(this._currentDir)
-    this._essayAnimFrom.distance = this._cameraDistance
-    this._essayAnimTo.zoom = this._preEssayZoom
-    this._essayAnimTo.target.copy(this._preEssayTarget)
-    this._essayAnimTo.dir.copy(ISO_DIR)
-    this._essayAnimTo.distance = this._preEssayDistance
-    this._essayAnimStart = performance.now()
+    this._essayMode = false
+    const p = this._preEssay
+    if (p) {
+      this._goal.target.copy(p.target)
+      Object.assign(this._goal, { az: p.az, el: p.el, zoom: p.zoom, fov: p.fov, cut: p.cut })
+    }
   }
 
-  panTo(worldX, worldZ) {
-    if (this._arriving || this._essayMode) return
-    this._panTarget = new THREE.Vector3(worldX, 0, worldZ)
+  // ── Internals ───────────────────────────────────────────
+
+  _setView(v) {
+    this._view = v
+    for (const fn of this._listeners) fn(this.view)
   }
 
-  // ── Private ──────────────────────────────────────────────
-
-  _createCamera() {
-    const aspect = window.innerWidth / window.innerHeight
-    const cam = new THREE.OrthographicCamera(
-      -this._zoom * aspect,  this._zoom * aspect,
-       this._zoom,           -this._zoom,
-      0.1, 1000
-    )
-    this._updatePosition(cam)
-    return cam
+  // Any hand-driven change from a walkway view leaves it, keeping the cut-away
+  // depth so the view doesn't jump.
+  _freeView() {
+    if (this._view.mode === 'free') return
+    this._setView({ ...this._view, mode: 'free' })
   }
 
-  _updatePosition(cam) {
-    const c   = cam || this._camera
-    const pos = this._target.clone().add(this._currentDir.clone().multiplyScalar(this._cameraDistance))
-    c.position.copy(pos)
-    c.lookAt(this._target)
+  _aspect() { return window.innerWidth / window.innerHeight }
+  _mobileFactor() { return this._aspect() < 0.8 ? 1.9 : this._aspect() < 1.2 ? 1.35 : 1 }
+  _panelPx() { return window.innerWidth < 720 ? 0 : PANEL_PX }
+  _fitOverviewZoom() { return 46 * this._mobileFactor() }
+
+  _nearestEstate() {
+    let best = null, bestD = Infinity
+    for (const [name, e] of Object.entries(this._estates)) {
+      const d = e.center.distanceTo(this._goal.target)
+      if (d < bestD && e.walkways.length) { best = name; bestD = d }
+    }
+    return best
   }
 
-  _updateFrustum(cam) {
-    const c      = cam || this._camera
-    const aspect = window.innerWidth / window.innerHeight
-    c.left   = -this._zoom * aspect
-    c.right  =  this._zoom * aspect
-    c.top    =  this._zoom
-    c.bottom = -this._zoom
+  _tick(now, dt) {
+    let k = 1 - Math.exp(-EASE * Math.min(dt, 0.1))
+    if (this._arriving) {
+      const t = Math.min(1, (now - this._arrivalStart) / ARRIVAL_MS)
+      k = 1 - Math.exp(-2.2 * Math.min(dt, 0.1))
+      if (t >= 1) {
+        this._arriving = false
+        document.getElementById('arrival-overlay')?.classList.add('done')
+        document.body.classList.add('arrived')
+      }
+    }
+    this._keyPan(dt)
+    const p = this._pose, g = this._goal
+    p.target.lerp(g.target, k)
+    p.az = lerpAngle(p.az, g.az, k)
+    p.el += (g.el - p.el) * k
+    // Zoom, lens and cut ease on a log scale, so 110 → 3 or 12° → 62° glide.
+    const logLerp = (a, b) => Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * k)
+    p.zoom = logLerp(p.zoom, g.zoom)
+    p.fov = logLerp(p.fov, g.fov)
+    p.cut = logLerp(p.cut, g.cut)
+    this._apply()
+  }
+
+  // Distance that shows `zoom` half-height at the target through the lens.
+  _distance(p = this._pose) { return p.zoom / Math.tan((p.fov / 2) * DEG) }
+
+  _apply() {
+    const p = this._pose, c = this._camera
+    const d = this._distance()
+    dirFrom(p.az, p.el, this._dir)
+    c.position.copy(p.target).addScaledVector(this._dir, d)
+    c.up.set(0, 1, 0)
+    c.lookAt(p.target)
+    c.fov = p.fov
+    c.aspect = this._aspect()
+    c.near = Math.max(0.1, d - p.cut)
+    c.far = d + 900
     c.updateProjectionMatrix()
   }
 
-  _setupControls() {
-    const keys = {}
-    window.addEventListener('keydown', (e) => { keys[e.code] = true })
-    window.addEventListener('keyup',   (e) => { keys[e.code] = false })
+  // Screen axes on the ground plane, for panning.
+  _groundAxes() {
+    const right = new THREE.Vector3(Math.cos(this._pose.az), 0, -Math.sin(this._pose.az))
+    const up = new THREE.Vector3(-Math.sin(this._pose.az), 0, -Math.cos(this._pose.az))
+    return { right, up }
+  }
 
-    // ── Arrival animation ──────────────────────────────
-    onTick((now) => {
-      if (!this._arriving) return
-      const elapsed = now - this._arrivalStartTime
-      const t       = Math.min(1, elapsed / ARRIVAL_MS)
-      const ease    = easeOutCubic(t)
+  _pan(dxPx, dyPx) {
+    const scale = (2 * this._goal.zoom) / window.innerHeight
+    const { right, up } = this._groundAxes()
+    // Looking down steeply, a screen pixel covers less ground front-to-back.
+    const depthScale = 1 / Math.max(0.35, Math.sin(this._pose.el))
+    this._goal.target.addScaledVector(right, -dxPx * scale).addScaledVector(up, dyPx * scale * depthScale)
+    if (this._view.mode !== 'free' && this._view.mode !== 'overview') this._freeView()
+  }
 
-      this._zoom = ARRIVAL_ZOOM_START + (ARRIVAL_ZOOM_END - ARRIVAL_ZOOM_START) * ease
-      this._target.lerpVectors(ARRIVAL_TARGET_START, ARRIVAL_TARGET_END, ease)
+  _turn(dxPx, dyPx) {
+    this._goal.az -= dxPx * 0.006
+    this._goal.el = THREE.MathUtils.clamp(this._goal.el + dyPx * 0.004, EL_MIN, EL_MAX)
+    this._freeView()
+  }
 
-      this._updateFrustum()
-      this._updatePosition()
+  // Zoom keeping the point under (cx, cy) in place.
+  _zoomAt(factor, cx, cy) {
+    const before = this._goal.zoom
+    const after = THREE.MathUtils.clamp(before * factor, ZOOM_MIN, ZOOM_MAX)
+    if (after === before) return
+    const nx = cx / window.innerWidth * 2 - 1, ny = 1 - cy / window.innerHeight * 2
+    const { right, up } = this._groundAxes()
+    const depthScale = 1 / Math.max(0.35, Math.sin(this._pose.el))
+    const d = before - after
+    this._goal.target.addScaledVector(right, nx * d * this._aspect()).addScaledVector(up, ny * d * depthScale)
+    this._goal.zoom = after
+  }
 
-      if (t >= 1) {
-        this._arriving = false
-        const overlay = document.getElementById('arrival-overlay')
-        if (overlay) overlay.classList.add('done')
-        document.body.classList.add('arrived')
-      }
+  _keyPan(dt) {
+    if (this._essayMode || this._arriving) return
+    const k = this._keys
+    const x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0)
+    const y = (k.KeyW || k.ArrowUp ? 1 : 0) - (k.KeyS || k.ArrowDown ? 1 : 0)
+    if (!x && !y) return
+    const step = PAN_SPEED * window.innerHeight * dt
+    this._pan(-x * step, y * step)
+  }
+
+  // Keys typed into the submit form, or pressed while an essay is open, aren't camera keys.
+  _locked(e) {
+    return this._essayMode || Boolean(e.target?.closest?.('input, textarea, select'))
+  }
+
+  _setupInput() {
+    const canvas = document.getElementById('citizens-canvas')
+    this._keys = {}
+
+    window.addEventListener('keydown', (e) => {
+      if (this._locked(e)) return
+      this._keys[e.code] = true
+      const handled = {
+        KeyQ: () => this.rotate(-1), KeyE: () => this.rotate(1),
+        Equal: () => this.zoomBy(0.8), NumpadAdd: () => this.zoomBy(0.8),
+        Minus: () => this.zoomBy(1.25), NumpadSubtract: () => this.zoomBy(1.25),
+        KeyO: () => this.overview(),
+        BracketLeft: () => this.stepWalkway(-1), BracketRight: () => this.stepWalkway(1),
+        KeyV: () => this.toggleAcross(),
+      }[e.code]
+      if (handled && !e.metaKey && !e.ctrlKey) { this._arriving = false; handled() }
     })
+    window.addEventListener('keyup', (e) => { this._keys[e.code] = false })
+    window.addEventListener('blur', () => { this._keys = {} })
 
-    // ── Essay mode animation ───────────────────────────
-    onTick((now) => {
-      if (!this._essayAnimating) return
-      const elapsed = now - this._essayAnimStart
-      const t       = Math.min(1, elapsed / ESSAY_TRANSITION_MS)
-      const ease    = easeInOutCubic(t)
+    // ── Pointers: mouse, pen and touch through one path ──
+    const pointers = new Map()
+    let last = null          // previous gesture sample: { x, y, dist, angle }
+    let turning = false
 
-      this._zoom           = this._essayAnimFrom.zoom + (this._essayAnimTo.zoom - this._essayAnimFrom.zoom) * ease
-      this._cameraDistance = this._essayAnimFrom.distance + (this._essayAnimTo.distance - this._essayAnimFrom.distance) * ease
-      this._target.lerpVectors(this._essayAnimFrom.target, this._essayAnimTo.target, ease)
-      this._currentDir.lerpVectors(this._essayAnimFrom.dir, this._essayAnimTo.dir, ease).normalize()
+    const sample = () => {
+      const pts = [...pointers.values()]
+      const x = pts.reduce((s, p) => s + p.x, 0) / pts.length
+      const y = pts.reduce((s, p) => s + p.y, 0) / pts.length
+      if (pts.length < 2) return { x, y }
+      const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y
+      return { x, y, dist: Math.hypot(dx, dy), angle: Math.atan2(dy, dx) }
+    }
 
-      this._updateFrustum()
-      this._updatePosition()
-
-      if (t >= 1) {
-        this._essayAnimating = false
-        if (this._essayAnimExiting) {
-          this._essayMode = false
-          this._currentDir.copy(ISO_DIR)
-        }
-      }
-    })
-
-    // ── WASD panning ───────────────────────────────────
-    onTick((_now, dt) => {
-      if (this._arriving || this._essayMode) return
-      let moved = false
-      const step = PAN_SPEED * dt
-
-      if (keys['KeyW'] || keys['ArrowUp'])    { this._target.add(SCREEN_UP.clone().multiplyScalar(step));    moved = true }
-      if (keys['KeyS'] || keys['ArrowDown'])  { this._target.add(SCREEN_UP.clone().multiplyScalar(-step));   moved = true }
-      if (keys['KeyA'] || keys['ArrowLeft'])  { this._target.add(SCREEN_RIGHT.clone().multiplyScalar(-step)); moved = true }
-      if (keys['KeyD'] || keys['ArrowRight']) { this._target.add(SCREEN_RIGHT.clone().multiplyScalar(step));  moved = true }
-
-      if (moved) this._updatePosition()
-    })
-
-    // ── Mouse drag panning ─────────────────────────────
-    let dragging    = false
-    let dragStart   = { x: 0, y: 0 }
-    let targetStart = new THREE.Vector3()
-    const canvas    = document.getElementById('citizens-canvas')
-
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault())
     canvas.addEventListener('pointerdown', (e) => {
-      if (this._arriving || this._essayMode) return
-      if (e.target !== canvas) return
-      dragging    = true
-      dragStart.x = e.clientX
-      dragStart.y = e.clientY
-      targetStart.copy(this._target)
+      if (this._essayMode) return
+      this._arriving = false
       canvas.setPointerCapture(e.pointerId)
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      turning = e.button === 2 || e.shiftKey
+      last = sample()
     })
-
-    window.addEventListener('pointermove', (e) => {
-      if (!dragging) return
-      const dx    = e.clientX - dragStart.x
-      const dy    = e.clientY - dragStart.y
-      const scale = (this._zoom * 2) / window.innerHeight
-
-      this._target.copy(targetStart)
-      this._target.add(SCREEN_RIGHT.clone().multiplyScalar(-dx * scale))
-      this._target.add(SCREEN_UP.clone().multiplyScalar(dy * scale))
-      this._updatePosition()
+    canvas.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId) || this._essayMode) return
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+      const now = sample()
+      if (!last || (now.dist === undefined) !== (last.dist === undefined)) { last = now; return }
+      const dx = now.x - last.x, dy = now.y - last.y
+      if (now.dist !== undefined) {
+        // Two fingers: pan with the midpoint, pinch to zoom, twist to turn.
+        this._pan(dx, dy)
+        if (last.dist > 0) this._zoomAt(last.dist / now.dist, now.x, now.y)
+        let da = now.angle - last.angle
+        if (da > Math.PI) da -= 2 * Math.PI
+        if (da < -Math.PI) da += 2 * Math.PI
+        if (Math.abs(da) > 0.002) { this._goal.az -= da; this._freeView() }
+      } else if (turning) {
+        this._turn(dx, dy)
+      } else {
+        this._pan(dx, dy)
+      }
+      last = now
     })
+    const end = (e) => {
+      pointers.delete(e.pointerId)
+      last = pointers.size ? sample() : null
+      if (!pointers.size) turning = false
+    }
+    canvas.addEventListener('pointerup', end)
+    canvas.addEventListener('pointercancel', end)
 
-    window.addEventListener('pointerup', () => { dragging = false })
-
-    // ── Scroll zoom ────────────────────────────────────
+    // ── Wheel: mouse wheel zooms; trackpad scrolls pan and pinches zoom ──
     canvas.addEventListener('wheel', (e) => {
-      if (this._arriving || this._essayMode) return
       e.preventDefault()
-      this._zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, this._zoom + e.deltaY * 0.05))
-      this._updateFrustum()
-      this._updatePosition()
+      if (this._essayMode) return
+      this._arriving = false
+      const px = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1
+      const dx = e.deltaX * px, dy = e.deltaY * px
+      // Pinch arrives as ctrl+wheel. A trackpad scroll has horizontal motion or
+      // fine, fractional steps; a mouse wheel moves in coarse vertical notches.
+      const trackpadScroll = !e.ctrlKey && (Math.abs(dx) > 0.5 || (e.deltaMode === 0 && Math.abs(dy) < 40 && !Number.isInteger(dy)))
+      if (trackpadScroll) {
+        this._pan(-dx, -dy)
+      } else {
+        const factor = Math.exp(dy * (e.ctrlKey ? 0.01 : 0.0015))
+        this._zoomAt(factor, e.clientX, e.clientY)
+        if (this._view.mode !== 'overview' && this._view.mode !== 'estate') this._freeView()
+      }
     }, { passive: false })
 
-    // ── Resize ─────────────────────────────────────────
-    window.addEventListener('resize', () => { this._updateFrustum() })
-
-    // ── Smooth pan ─────────────────────────────────────
-    onTick(() => {
-      if (!this._panTarget || this._arriving || this._essayMode) return
-      const dx   = this._panTarget.x - this._target.x
-      const dz   = this._panTarget.z - this._target.z
-      const dist = Math.sqrt(dx * dx + dz * dz)
-
-      if (dist < 0.1) {
-        this._target.copy(this._panTarget)
-        this._panTarget = null
-      } else {
-        this._target.x += dx * 0.06
-        this._target.z += dz * 0.06
-      }
-      this._updatePosition()
+    window.addEventListener('resize', () => {
+      if (this._view.mode === 'overview') this._goal.zoom = this._fitOverviewZoom()
+      this._apply()
     })
   }
 }

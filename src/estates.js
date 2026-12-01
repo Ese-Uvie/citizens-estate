@@ -29,7 +29,7 @@ const entranceGlows = []
 // down. Estate coordinates; spans are [x0, z0, x1, z1, y0, y1], landing on
 // the decks the typology builds (src/typology.js); cores are [x, z, height].
 // Routes are invented, not surveyed: this is how these estates connected.
-const WALKWAYS = {
+export const WALKWAYS = {
   Planning: {
     spans: [
       [8, 1.3, 8, 7, 4.67, 5.33],         // pilot front deck → forward block's back deck

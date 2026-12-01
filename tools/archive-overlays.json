@@ -1,0 +1,365 @@
+{
+  "note": "Torn-paper fragments pasted over the archive skin. face: 'main' is the wall most squarely facing the camera, 'side' the other visible wall (worked out at load time). u, v place the fragment's centre across and up that wall (0-1); width is in scene units. Crops are fractions of the source: [left, top, right, bottom].",
+  "fragments": [
+    {
+      "id": "its-not-too-late",
+      "source": "01120bca40",
+      "crop": [
+        0.33,
+        0.21,
+        0.72,
+        0.3
+      ],
+      "block": "time-podium",
+      "face": "main",
+      "u": 0.7,
+      "v": 0.75,
+      "width": 4.0
+    },
+    {
+      "id": "danger-site",
+      "source": "059dc5ed03",
+      "crop": [
+        0.13,
+        0.38,
+        0.33,
+        0.75
+      ],
+      "block": "planning-forward",
+      "face": "main",
+      "u": 0.18,
+      "v": 0.72,
+      "width": 1.6
+    },
+    {
+      "id": "purple-figure",
+      "source": "35596f94b5",
+      "crop": [
+        0.2,
+        0.42,
+        0.55,
+        0.8
+      ],
+      "block": "planning-forward",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.35,
+      "width": 2.0
+    },
+    {
+      "id": "hand-drawing-houses",
+      "source": "4ee9aefc76",
+      "crop": [
+        0.1,
+        0.05,
+        0.95,
+        0.9
+      ],
+      "block": "planning-slab",
+      "face": "main",
+      "u": 0.82,
+      "v": 0.55,
+      "width": 2.4
+    },
+    {
+      "id": "this-is-a-walkway",
+      "source": "24d00a7ae9",
+      "crop": [
+        0.38,
+        0.58,
+        0.62,
+        0.76
+      ],
+      "block": "planning-slab",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.55,
+      "width": 1.0
+    },
+    {
+      "id": "down-with-fences",
+      "source": "11eb682208",
+      "crop": [
+        0.2,
+        0.42,
+        0.42,
+        0.75
+      ],
+      "block": "community-right",
+      "face": "main",
+      "u": 0.3,
+      "v": 0.55,
+      "width": 2.2
+    },
+    {
+      "id": "scarecrow",
+      "source": "bf5acbe47b",
+      "crop": [
+        0.05,
+        0.2,
+        0.95,
+        0.92
+      ],
+      "block": "community-right",
+      "face": "main",
+      "u": 0.75,
+      "v": 0.5,
+      "width": 2.0
+    },
+    {
+      "id": "pink-elephant",
+      "source": "78ea3a5279",
+      "crop": [
+        0.08,
+        0.05,
+        0.85,
+        0.95
+      ],
+      "block": "community-back",
+      "face": "main",
+      "u": 0.2,
+      "v": 0.55,
+      "width": 2.6
+    },
+    {
+      "id": "live-in-a-cage",
+      "source": "bc44eaca7f",
+      "crop": [
+        0.38,
+        0.43,
+        0.66,
+        0.6
+      ],
+      "block": "community-back",
+      "face": "main",
+      "u": 0.75,
+      "v": 0.62,
+      "width": 3.2
+    },
+    {
+      "id": "happy-spring",
+      "source": "54d3304ec4",
+      "crop": [
+        0.22,
+        0.25,
+        0.98,
+        0.55
+      ],
+      "block": "community-left",
+      "face": "main",
+      "u": 0.35,
+      "v": 0.6,
+      "width": 2.4
+    },
+    {
+      "id": "watching-eye",
+      "source": "0ea429bc28",
+      "crop": [
+        0.45,
+        0.2,
+        0.85,
+        0.55
+      ],
+      "block": "community-left",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.5,
+      "width": 2.0
+    },
+    {
+      "id": "affordable-housing",
+      "source": "39dc613281",
+      "crop": [
+        0.15,
+        0.3,
+        0.95,
+        0.92
+      ],
+      "block": "economy-long",
+      "face": "main",
+      "u": 0.78,
+      "v": 0.5,
+      "width": 2.6
+    },
+    {
+      "id": "like-bot",
+      "source": "54f40ba4ca",
+      "crop": [
+        0.2,
+        0.48,
+        0.78,
+        0.85
+      ],
+      "block": "economy-long",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.5,
+      "width": 1.8
+    },
+    {
+      "id": "starve-us-out",
+      "source": "61f55bfe6f",
+      "crop": [
+        0.2,
+        0.3,
+        0.78,
+        0.76
+      ],
+      "block": "economy-wing",
+      "face": "main",
+      "u": 0.4,
+      "v": 0.55,
+      "width": 5.0
+    },
+    {
+      "id": "talk-talk",
+      "source": "d9f0acaf5b",
+      "crop": [
+        0.1,
+        0.22,
+        0.92,
+        0.7
+      ],
+      "block": "economy-corner",
+      "face": "main",
+      "u": 0.5,
+      "v": 0.5,
+      "width": 2.6
+    },
+    {
+      "id": "no-demolitions",
+      "source": "305f08f675",
+      "crop": [
+        0.24,
+        0.36,
+        0.68,
+        0.6
+      ],
+      "block": "time-tower",
+      "face": "main",
+      "u": 0.5,
+      "v": 0.3,
+      "width": 4.4
+    },
+    {
+      "id": "hired-thugs",
+      "source": "11eb682208",
+      "crop": [
+        0.5,
+        0.45,
+        0.68,
+        0.6
+      ],
+      "block": "time-tower",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.2,
+      "width": 2.2
+    },
+    {
+      "id": "left-hanging",
+      "source": "9ff605b9ed",
+      "crop": [
+        0.08,
+        0.27,
+        0.92,
+        0.66
+      ],
+      "block": "time-podium",
+      "face": "main",
+      "u": 0.3,
+      "v": 0.5,
+      "width": 2.6
+    },
+    {
+      "id": "creatures",
+      "source": "1ad86a69e2",
+      "crop": [
+        0.0,
+        0.02,
+        1.0,
+        0.48
+      ],
+      "block": "time-podium",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.5,
+      "width": 3.2
+    },
+    {
+      "id": "aylesbury-endures",
+      "source": "47b1987869",
+      "crop": [
+        0.15,
+        0.32,
+        0.55,
+        0.72
+      ],
+      "block": "memory-low",
+      "face": "main",
+      "u": 0.35,
+      "v": 0.5,
+      "width": 3.0
+    },
+    {
+      "id": "still-occupied",
+      "source": "47b1987869",
+      "crop": [
+        0.58,
+        0.36,
+        0.75,
+        0.58
+      ],
+      "block": "memory-mid",
+      "face": "main",
+      "u": 0.7,
+      "v": 0.5,
+      "width": 1.6
+    },
+    {
+      "id": "crocodile",
+      "source": "47addbc93f",
+      "crop": [
+        0.0,
+        0.1,
+        1.0,
+        0.95
+      ],
+      "block": "memory-mid",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.5,
+      "width": 2.0
+    },
+    {
+      "id": "phone-box",
+      "source": "a60f6f0f2c",
+      "crop": [
+        0.38,
+        0.52,
+        0.66,
+        1.0
+      ],
+      "block": "memory-low",
+      "face": "main",
+      "u": 0.85,
+      "v": 0.48,
+      "width": 1.1
+    },
+    {
+      "id": "blue-tongues",
+      "source": "2d359b2280",
+      "crop": [
+        0.1,
+        0.42,
+        0.9,
+        0.9
+      ],
+      "block": "economy-corner",
+      "face": "side",
+      "u": 0.5,
+      "v": 0.5,
+      "width": 2.0
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "block": "community-left",
+  "note": "Community estate, left wing; deeper than wide, so the 'end' faces are its long sides (5 x 5 x 14). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "95adfd6f5e",
+      "crop": [
+        0.67,
+        0,
+        0.79,
+        0.28
+      ],
+      "size": [
+        5,
+        5
+      ]
+    },
+    {
+      "key": "back",
+      "source": "95adfd6f5e",
+      "crop": [
+        0.67,
+        0,
+        0.79,
+        0.28
+      ],
+      "size": [
+        5,
+        5
+      ]
+    },
+    {
+      "key": "end",
+      "source": "cacf869e92",
+      "crop": [
+        0,
+        0.05,
+        1,
+        0.85
+      ],
+      "size": [
+        14,
+        5
+      ]
+    },
+    {
+      "key": "roof",
+      "source": "28c6cd2264",
+      "sample": [
+        0.05,
+        0.01,
+        0.95,
+        0.12
+      ],
+      "size": [
+        5.8,
+        14.8
+      ]
+    }
+  ]
+}

@@ -1,0 +1,242 @@
+[
+ {
+  "id": "its-not-too-late",
+  "block": "time-podium",
+  "face": "main",
+  "u": 0.7,
+  "v": 0.75,
+  "width": 4.0,
+  "aspect": 5.0127,
+  "tilt": 0.0691
+ },
+ {
+  "id": "danger-site",
+  "block": "planning-forward",
+  "face": "main",
+  "u": 0.18,
+  "v": 0.72,
+  "width": 1.6,
+  "aspect": 0.7448,
+  "tilt": 0.1031
+ },
+ {
+  "id": "purple-figure",
+  "block": "planning-forward",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.35,
+  "width": 2.0,
+  "aspect": 0.6408,
+  "tilt": 0.0484
+ },
+ {
+  "id": "hand-drawing-houses",
+  "block": "planning-slab",
+  "face": "main",
+  "u": 0.82,
+  "v": 0.55,
+  "width": 2.4,
+  "aspect": 0.6908,
+  "tilt": 0.1011
+ },
+ {
+  "id": "this-is-a-walkway",
+  "block": "planning-slab",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.55,
+  "width": 1.0,
+  "aspect": 0.8962,
+  "tilt": -0.1168
+ },
+ {
+  "id": "down-with-fences",
+  "block": "community-right",
+  "face": "main",
+  "u": 0.3,
+  "v": 0.55,
+  "width": 2.2,
+  "aspect": 0.8986,
+  "tilt": 0.0993
+ },
+ {
+  "id": "scarecrow",
+  "block": "community-right",
+  "face": "main",
+  "u": 0.75,
+  "v": 0.5,
+  "width": 2.0,
+  "aspect": 0.8483,
+  "tilt": 0.0445
+ },
+ {
+  "id": "pink-elephant",
+  "block": "community-back",
+  "face": "main",
+  "u": 0.2,
+  "v": 0.55,
+  "width": 2.6,
+  "aspect": 1.1247,
+  "tilt": -0.1185
+ },
+ {
+  "id": "live-in-a-cage",
+  "block": "community-back",
+  "face": "main",
+  "u": 0.75,
+  "v": 0.62,
+  "width": 3.2,
+  "aspect": 2.0718,
+  "tilt": 0.1108
+ },
+ {
+  "id": "happy-spring",
+  "block": "community-left",
+  "face": "main",
+  "u": 0.35,
+  "v": 0.6,
+  "width": 2.4,
+  "aspect": 1.6157,
+  "tilt": -0.0821
+ },
+ {
+  "id": "watching-eye",
+  "block": "community-left",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.5,
+  "width": 2.0,
+  "aspect": 0.7846,
+  "tilt": 0.0031
+ },
+ {
+  "id": "affordable-housing",
+  "block": "economy-long",
+  "face": "main",
+  "u": 0.78,
+  "v": 0.5,
+  "width": 2.6,
+  "aspect": 0.972,
+  "tilt": 0.0002
+ },
+ {
+  "id": "like-bot",
+  "block": "economy-long",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.5,
+  "width": 1.8,
+  "aspect": 1.0414,
+  "tilt": 0.0135
+ },
+ {
+  "id": "starve-us-out",
+  "block": "economy-wing",
+  "face": "main",
+  "u": 0.4,
+  "v": 0.55,
+  "width": 5.0,
+  "aspect": 1.6094,
+  "tilt": -0.0177
+ },
+ {
+  "id": "talk-talk",
+  "block": "economy-corner",
+  "face": "main",
+  "u": 0.5,
+  "v": 0.5,
+  "width": 2.6,
+  "aspect": 1.1247,
+  "tilt": -0.0127
+ },
+ {
+  "id": "no-demolitions",
+  "block": "time-tower",
+  "face": "main",
+  "u": 0.5,
+  "v": 0.3,
+  "width": 4.4,
+  "aspect": 2.2971,
+  "tilt": 0.0935
+ },
+ {
+  "id": "hired-thugs",
+  "block": "time-tower",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.2,
+  "width": 2.2,
+  "aspect": 1.5372,
+  "tilt": -0.0706
+ },
+ {
+  "id": "left-hanging",
+  "block": "time-podium",
+  "face": "main",
+  "u": 0.3,
+  "v": 0.5,
+  "width": 2.6,
+  "aspect": 1.3867,
+  "tilt": 0.0263
+ },
+ {
+  "id": "creatures",
+  "block": "time-podium",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.5,
+  "width": 3.2,
+  "aspect": 1.4007,
+  "tilt": 0.0456
+ },
+ {
+  "id": "aylesbury-endures",
+  "block": "memory-low",
+  "face": "main",
+  "u": 0.35,
+  "v": 0.5,
+  "width": 3.0,
+  "aspect": 1.2981,
+  "tilt": -0.0571
+ },
+ {
+  "id": "still-occupied",
+  "block": "memory-mid",
+  "face": "main",
+  "u": 0.7,
+  "v": 0.5,
+  "width": 1.6,
+  "aspect": 1.0254,
+  "tilt": 0.1125
+ },
+ {
+  "id": "crocodile",
+  "block": "memory-mid",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.5,
+  "width": 2.0,
+  "aspect": 0.8024,
+  "tilt": -0.0364
+ },
+ {
+  "id": "phone-box",
+  "block": "memory-low",
+  "face": "main",
+  "u": 0.85,
+  "v": 0.48,
+  "width": 1.1,
+  "aspect": 0.4683,
+  "tilt": -0.0238
+ },
+ {
+  "id": "blue-tongues",
+  "block": "economy-corner",
+  "face": "side",
+  "u": 0.5,
+  "v": 0.5,
+  "width": 2.0,
+  "aspect": 1.1008,
+  "tilt": -0.032
+ }
+]

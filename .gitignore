@@ -1,5 +1,5 @@
-# Only the site and the essays are published; planning docs, notes,
-# backups and screenshots stay local.
+# Only the site, the essays and the texture tooling are published; planning
+# docs, notes, backups and screenshots stay local.
 /*
 !/.gitignore
 !/README.md
@@ -12,6 +12,14 @@
 !/src/
 !/essays/
 !/public/
+!/tools/
+tools/.venv/
+__pycache__/
+
+# Archive photo sources stay local; only the credits list is published.
+!/sources/
+/sources/*
+!/sources/credits.md
 
 # The backing track is a commercial recording and is not redistributed.
 *.mp3

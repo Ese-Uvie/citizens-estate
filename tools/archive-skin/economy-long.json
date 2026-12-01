@@ -1,0 +1,64 @@
+{
+  "block": "economy-long",
+  "note": "Economy estate, long low wing (22 x 4 x 6). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "94e6b84162",
+      "crop": [
+        0,
+        0,
+        1,
+        0.82
+      ],
+      "size": [
+        22,
+        4
+      ],
+      "tile": true
+    },
+    {
+      "key": "back",
+      "source": "28c6cd2264",
+      "crop": [
+        0,
+        0.17,
+        1,
+        0.82
+      ],
+      "size": [
+        22,
+        4
+      ],
+      "tile": true
+    },
+    {
+      "key": "end",
+      "source": "e0b6bcddb7",
+      "crop": [
+        0,
+        0.17,
+        0.88,
+        0.97
+      ],
+      "size": [
+        6,
+        4
+      ]
+    },
+    {
+      "key": "roof",
+      "source": "640e0fdfb4",
+      "sample": [
+        0.63,
+        0.765,
+        0.87,
+        0.85
+      ],
+      "size": [
+        22.8,
+        6.8
+      ]
+    }
+  ]
+}

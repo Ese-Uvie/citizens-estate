@@ -1,0 +1,90 @@
+{
+  "block": "economy-wing",
+  "note": "Economy estate, perpendicular essay wing; 'end' faces are its long sides (6 x 7 x 16). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "f24f10f2ce",
+      "crop": [
+        0,
+        0,
+        0.4,
+        0.5
+      ],
+      "size": [
+        6,
+        7
+      ]
+    },
+    {
+      "key": "back",
+      "source": "f24f10f2ce",
+      "crop": [
+        0,
+        0,
+        0.4,
+        0.5
+      ],
+      "size": [
+        6,
+        7
+      ]
+    },
+    {
+      "key": "end",
+      "source": "43b77b2c20",
+      "crop": [
+        0.17,
+        0.36,
+        0.84,
+        0.5
+      ],
+      "size": [
+        16,
+        7
+      ]
+    },
+    {
+      "key": "stair-side",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        3,
+        7
+      ]
+    },
+    {
+      "key": "stair-front",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        1.6,
+        7
+      ]
+    },
+    {
+      "key": "roof",
+      "source": "28c6cd2264",
+      "sample": [
+        0.05,
+        0.01,
+        0.95,
+        0.12
+      ],
+      "size": [
+        6.8,
+        16.8
+      ]
+    }
+  ]
+}

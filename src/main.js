@@ -215,10 +215,13 @@ class CitizensEstate {
       for (const b of blocks) {
         const decks = [...b.userData.typology.decks].sort((p, q) => (q.x1 - q.x0) - (p.x1 - p.x0) || q.y - p.y)
         const d = decks[0]
-        if (!d || d.x1 - d.x0 < 6) continue
+        // Only the straight run along the block, not the overshoot that curls up.
+        const half = b.userData.typology.length / 2
+        const x0 = Math.max(d?.x0 ?? 0, -half) + 1, x1 = Math.min(d?.x1 ?? 0, half) - 1
+        if (!d || x1 - x0 < 6) continue
         const frame = b.children[0]
-        const a = frame.localToWorld(new THREE.Vector3(d.x0 + 1, d.y, d.z))
-        const z = frame.localToWorld(new THREE.Vector3(d.x1 - 1, d.y, d.z))
+        const a = frame.localToWorld(new THREE.Vector3(x0, d.y, d.z))
+        const z = frame.localToWorld(new THREE.Vector3(x1, d.y, d.z))
         walkways.push({ a, b: z, y: d.y, label: `${b.userData.typology.skin} deck` })
       }
       // Bridges long enough to look along.

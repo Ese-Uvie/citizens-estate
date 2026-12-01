@@ -47,7 +47,9 @@ export class InteractionSystem {
         this._originalMaterials.set(child, child.material)
         const glowMat = child.material.clone()
         glowMat.emissive.set(COLORS.glowEmissive)
-        glowMat.emissiveIntensity = 0.3
+        // On top of whatever light the material already gives off: photo
+        // faces are self-lit, so a flat 0.3 left them looking unchanged.
+        glowMat.emissiveIntensity = (child.material.emissiveIntensity || 0) + 0.3
         child.material = glowMat
       }
     })

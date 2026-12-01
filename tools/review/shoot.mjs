@@ -32,6 +32,9 @@ const desktop = [
   { name: 'banners-memory', run: "cam.frameEstate('Memory'); cam.zoomBy(0.55)" },
   { name: 'essay-time', run: "app._activateEssay('time-001')", wait: 6000 },
   { name: 'essay-planning', run: "app._activateEssay('planning-003')", wait: 6000 },
+  { name: 'essay-economy', run: "app._activateEssay('economy-001')", wait: 6000 },
+  { name: 'essay-memory', run: "app._activateEssay('memory-001')", wait: 6000 },
+  { name: 'essay-commons', run: "app._activateEssay('planning-002')", wait: 6000 },
 ]
 const mobile = [
   { name: 'mobile-overview', run: 'cam.overview()' },

@@ -6,7 +6,7 @@ import { createAllEstates, WALKWAYS } from './estates.js'
 import { createVegetation, getVegetationTrees, getGrassPatches } from './vegetation.js'
 import { createInfrastructure } from './infrastructure.js'
 import { createUrbanContext } from './urban-context.js'
-import { getUserEssays, getEssayCount } from './essays.js'
+import { getUserEssays, getEssayCount, getEssayById } from './essays.js'
 import { createCommon, COMMON_CENTER } from './commons.js'
 
 import { AudioSystem }        from './audio.js'
@@ -262,7 +262,7 @@ class CitizensEstate {
     const isEconomy = essayId === 'economy-001' || essayId === 'economy-002'
     const isMemory  = essayId === 'memory-001' || essayId === 'memory-002'
     const isCommons = essayId === 'planning-002'
-    let cameraOpts  = { frontal: isEntropy }
+    let cameraOpts  = { frontal: isEntropy, estate: isCommons ? 'Common' : getEssayById(essayId)?.estate }
 
     if (isCommons) {
       pos = new THREE.Vector3(COMMON_CENTER.x, 0, COMMON_CENTER.z)

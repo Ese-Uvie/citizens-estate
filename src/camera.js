@@ -197,6 +197,8 @@ export class CameraSystem {
     this._arriving = false
     this._essayMode = true
     this._preEssay = { ...this._goal, target: this._goal.target.clone() }
+    this._preEssayView = this._view
+    this._setView({ mode: 'essay', estate: options.estate || null, walkway: 0 })
 
     const toCenter = new THREE.Vector3(-worldPos.x, 0, -worldPos.z).normalize()
     const dir = options.direction
@@ -224,6 +226,7 @@ export class CameraSystem {
   exitEssayMode() {
     if (!this._essayMode) return
     this._essayMode = false
+    if (this._preEssayView) this._setView(this._preEssayView)
     const p = this._preEssay
     if (p) {
       this._goal.target.copy(p.target)

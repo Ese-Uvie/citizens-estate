@@ -23,7 +23,7 @@ body {
 #arrival-overlay {
   position: fixed;
   inset: 0;
-  background: #E8E0D0;
+  background: #EEEAE0;
   z-index: 500;
   pointer-events: none;
   opacity: 1;
@@ -1132,6 +1132,18 @@ body.arrived #view-controls { transition: opacity 0.8s ease; }
 .essay-meta { font-family: var(--ui); }
 .estate-tag, .essay-type-tag { border-radius: 0; }
 #essay-tooltip { border-radius: 0; font-family: var(--ui); }
+
+/* Captions and hotspot cards: the same paper and ink as the controls. */
+#enclosure-caption,
+.hs-card {
+  background: var(--paper);
+  backdrop-filter: none;
+  border: 1.5px solid var(--ink);
+  border-radius: 0;
+  box-shadow: var(--print-shadow);
+}
+#enclosure-caption { border-left: 4px solid #4E6A34; }
+.hs-label { font-family: var(--ui); border-radius: 0; }
 
 /* The camera is fixed while an essay is open, so its controls step aside. */
 body:has(#essay-panel.open) #view-controls,

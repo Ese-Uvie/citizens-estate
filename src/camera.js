@@ -246,7 +246,8 @@ export class CameraSystem {
   }
 
   _aspect() { return window.innerWidth / window.innerHeight }
-  _mobileFactor() { return this._aspect() < 0.8 ? 1.9 : this._aspect() < 1.2 ? 1.35 : 1 }
+  // Narrow screens see less width for the same view height, so frame a little wider.
+  _mobileFactor() { return this._aspect() < 0.8 ? 1.45 : this._aspect() < 1.2 ? 1.2 : 1 }
   _panelPx() { return window.innerWidth < 720 ? 0 : PANEL_PX }
   _fitOverviewZoom() { return 46 * this._mobileFactor() }
 

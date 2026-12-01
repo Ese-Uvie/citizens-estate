@@ -1,0 +1,143 @@
+ESSAY 01 · THE PROMISE — CHEAT SHEET
+Architecture · Phase I, Week 2
+——————————————————————————————————————————
+
+THE ARGUMENT (one sentence)
+Parker Morris was the only moment in British history when the state tried
+to write down what a human being needed in physical terms — and 1980 was
+the moment that theory was withdrawn.
+
+——————————————————————————————————————————
+
+THE METHOD (cybernetics — never name it)
+— Signal and response folded into the same sentence, not separated
+— Each specification written as cause AND consequence simultaneously
+— The slum section runs in reverse: consequence back to its absent signal
+— The abolition section breaks the prose rhythm — becomes fragmented,
+   unresolved. The feedback loop produces noise. The essay enacts it.
+
+——————————————————————————————————————————
+
+THE STRUCTURE
+
+OPEN     One object. The thermostat, the storage cupboard, or the window.
+         Trace what it produces before you name what it is.
+
+MOVE 1   The flat itself — Parker Morris specifications as a series of
+         physical objects, each written as signal + human consequence.
+         Never list. Always fold.
+
+MOVE 2   The slum as negative image — run in reverse. Each absence where
+         a standard should be. Cold child / no thermostat. Shared privy /
+         no bathroom minimum. Dark room / no light requirement.
+         Use Sylvia Gregory, Mr Colgan, the Gardeners.
+
+MOVE 3   The abolition — 1980, Local Government Planning and Land Act.
+         The measuring instrument destroyed. Not lower standards —
+         no standards. No signal, no correction. Prose breaks here.
+
+CLOSE    Elephant Park replacement flat. 50 sq m. No Parker Morris.
+         Market rate. The feedback loop no longer regulates. It extracts.
+
+——————————————————————————————————————————
+
+KEY FACTS & FIGURES
+
+Parker Morris minimums (1961 report, mandatory from 1969):
+  — 3-bed flat:     86 sq m (926 sq ft)
+  — 2-bed flat:     72 sq m (775 sq ft)
+  — Storage:        min 2.3 sq m per dwelling, scaling up
+  — Ceiling height: min 2.3 m
+  — Heating:        every room to a minimum temperature (central heating)
+  — Natural light:  required in every habitable room
+  — Separate drying space required
+
+Heygate Estate:
+  — Architect: Tim Tinker, Southwark Borough Architects' Dept
+  — Completed: 1974
+  — 1,214 homes
+  — District heating system (collective, centrally managed)
+  — Many flats: dual aspect (windows on two sides)
+  — Parker Morris met or exceeded throughout
+
+The abolition:
+  — Local Government, Planning and Land Act 1980
+  — Mandatory status removed
+  — Paired with Right to Buy (Housing Act 1980)
+  — Average new London flat today: ~46 sq m (barely half the PM 2-bed min)
+  — Elephant Park 1-bed replacement: ~50 sq m, from £550,000
+
+The slum baseline:
+  — Walworth tenements: 1850s–60s stock, subdivided
+  — Typical subdivided two-up-two-down: ~40 sq m between two families
+  — No storage specification
+  — No heating standard (coal fire, personal responsibility)
+  — Shared outdoor privy
+  — No bathroom, no hot water in many
+
+——————————————————————————————————————————
+
+ORAL HISTORY (use sparingly — these are your human landing points)
+
+Sylvia Gregory     Moved from Balfour Street tenement to Ashenden block.
+                   "The old place was alive with mice and rats."
+
+Mr Colgan          Ashenden block. POW, built the bridge on the River Kwai.
+                   Treated the indoor toilet as "a small political miracle."
+
+Henry & May        27 years in Sturgeon Road. Son John, 26, finally had
+Gardener           a room of his own.
+
+——————————————————————————————————————————
+
+INTELLECTUAL ANCHORS (do not over-cite — one or two max in the essay)
+
+Gaston Bachelard   The Poetics of Space (1958) — the house as the first
+                   universe of the self. A room is the precondition for
+                   interiority. The slum didn't allow for a self.
+
+Norbert Wiener     The Human Use of Human Beings (1950) — poverty as a
+                   noisy environment. The signal of individual need drowned
+                   out by systemic chaos. Background only — never name
+                   cybernetics in the essay.
+
+——————————————————————————————————————————
+
+SOURCES (for your notes section)
+
+Primary:
+  — Homes for Today and Tomorrow (1961), Parker Morris Committee
+    Full text: archive.org/details/op1266209-1001
+
+Secondary:
+  — 'Homes for Today and Tomorrow: Britain's Parker Morris Standards
+    and the West Ham Experimental Scheme', Architecture and Culture,
+    2022. tandfonline.com/doi/full/10.1080/20507828.2022.2198299
+  — Jules Birch, 'Parker Morris and Homes for Today and Tomorrow'
+    julesbirch.com/2019/02/19/parker-morris-and-homes-for-today-and-tomorrow
+  — Inside Housing, 'Building homes fit for tomorrow: the lessons
+    from Parker Morris'
+    insidehousing.co.uk/comment/comment/building-homes-fit-for-tomorrow
+  — Heygate Estate, Wikipedia (basic facts / Tinker confirmation)
+  — GLA Housing Space Standards Report (2006) — comparative figures
+    london.gov.uk/sites/default/files/hatc_housing_space_standards_report
+
+——————————————————————————————————————————
+
+THE CURTISIAN ZOOM (don't lose it)
+  1. Open in the specific — one object, one flat, one body
+  2. Pull to the structural force — Parker Morris, the state's theory
+     of the person, the political economy of the abolition
+  3. Return to the specific — the same postcode, the replacement flat,
+     the price, the silence where the standard used to be
+
+——————————————————————————————————————————
+
+WHAT THIS ESSAY MUST NOT DO
+  — Restate the political promise (Essay 00 already made that argument)
+  — Use the word cybernetics
+  — List the specifications as a table or inventory
+  — Sentimentalise — the argument is structural, not nostalgic
+  — End on demolition — end on what replaced it and what that means
+
+——————————————————————————————————————————

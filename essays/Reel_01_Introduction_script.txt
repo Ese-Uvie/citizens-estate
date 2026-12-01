@@ -1,0 +1,89 @@
+REEL 01 — INTRODUCTION
+For Instagram · 75–90 seconds · This weekend (Sun, May 3 evening)
+
+—
+
+PURPOSE
+
+Open the project's public register. Introduce the entire arc — post-war promise, lived estate, dismantling, present — in a single Curtisian voice-over. End by directing viewers to the first essay (White Heat, Concrete Minds), already on the website.
+
+—
+
+VOICE-OVER (read aloud to camera or into a phone mic)
+~220 words · 75–90 seconds at unhurried pace · pause at every paragraph break
+
+In 1945, Britain came out of a war that had broken its cities and exhausted its people. And in the quiet that followed, it built something extraordinary. Not just houses. A promise. That shelter was a public matter, not a private mercy. That a citizen had a claim on the state, and the state had an obligation in return.
+
+For thirty years, that promise held. Estates rose across the country. Tenants organised. Children played on rubber-bound playgrounds. People moved out of slums into homes with bathrooms, with light, with balconies for plants.
+
+And then — quietly — Britain signed a letter to the International Monetary Fund. Public spending was constrained. Punk arrived. Thatcher arrived. The same buildings still stood. But the political weather around them had changed. The estates kept functioning. They were simply no longer being looked after.
+
+What followed was not a collapse. It was a rebranding. The heating was turned off. The language changed. The flats were sold to investors abroad. The residents were moved as far away as Slough.
+
+This is the story of how a promise was rewritten. We are documenting it from where it was lived — Heygate. Aylesbury. Southeast London.
+
+Citizens Estates. Recording the past. Reclaiming the future.
+
+—
+
+VISUAL TREATMENT (cut over the voice-over)
+
+00:00–00:05  Open: a single static shot of a Heygate stairwell or balcony — held long
+              enough to feel like the camera arrived early. No music yet.
+00:05–00:20  On "in 1945": grainy black-and-white archival — Attlee victory, bombed
+              cities, queues. Hold each shot longer than feels comfortable.
+00:20–00:35  On "for thirty years": colour archival of estates being inhabited —
+              children, balconies, tenants meetings. 1970s film stock if available.
+00:35–00:50  On "and then — quietly": Healey with the IMF letter, Pistols clipping,
+              Thatcher at Number 10. Hold each beat.
+00:50–01:10  On "what followed": contemporary footage of empty Heygate corridors,
+              steel shutters, Lend Lease hoarding. Slow tracking. No on-screen text.
+01:10–01:20  On "this is the story": close on a single contemporary frame — a window,
+              a name plate, a closed door. Hold.
+01:20–01:30  Closing card: white type on black:
+                  Citizens Estates
+                  Recording the past. Reclaiming the future.
+                  citizensestates.[domain]
+
+Sound: voice mixed clean and slightly intimate. Bed: very low-level hum or a single
+sustained piano note. No score. The Curtis trick is restraint.
+
+—
+
+INSTAGRAM CAPTION
+
+Citizens Estates is a long-form research project on the rise and dismantling of social housing in Southeast London. Over the next six months we'll publish a fortnightly essay — and, eventually, a documentary. The first essay is on the website now: White Heat, Concrete Minds. Link in bio.
+
+Hashtags (use the same set every drop, treat as taxonomy):
+#SocialHousing  #CouncilEstates  #Heygate  #Walworth
+
+—
+
+WEEKEND PRODUCTION CHECKLIST
+
+Saturday (today)
+  □ Record the voice-over in a quiet room. Two takes minimum. Phone in voice-memo,
+    coat over your head if needed — texture is fine, the silence around it is what
+    matters.
+  □ Pull the four or five archival images / clips. Pistols, Healey, Attlee, an estate
+    playground, a contemporary Heygate frame. Most are on BFI / IWM / Britain on Film
+    free-to-stream archives or Wikipedia Commons.
+  □ Write closing card in Figma or Photoshop. White Helvetica on near-black (#2C2A29).
+
+Sunday
+  □ Cut in CapCut / Premiere / DaVinci. Aim for 80–85 seconds.
+  □ Burn in the closing card. Export 1080×1920 (vertical, 9:16).
+  □ Post Sunday evening (peak IG engagement window in UK is 19:00–21:00 BST).
+  □ Pin the Reel to top of profile.
+
+Monday onward
+  □ Phase I begins. Cadence: weekly archive drops on Tuesdays, essay carousels on
+    Thursdays, resident-voice tiles on Saturdays. See the calendar.
+
+—
+
+FALLBACK
+
+If anything slips this weekend, post the Reel without the archival cuts as a single
+static-image-with-voice version, and add the visual layer in the following days. Voice +
+caption alone is enough to open the register.

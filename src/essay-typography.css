@@ -1,0 +1,637 @@
+/* ── Citizens Estates — Expressive Typography ────────────
+   The page is the measuring instrument.
+   Each state is a physical condition the text has been
+   exposed to — not illustrated, exposed.
+   ───────────────────────────────────────────────────── */
+
+/* ── Tokens ─────────────────────────────────────────── */
+:root {
+  --et-ink:          hsl(24,  14%, 18%);
+  --et-warm-accent:  hsl(26,  65%, 36%);
+  --et-cold-ink:     hsl(210, 22%, 50%);
+  --et-dark-ink:     hsl(25,   5%, 58%);
+  --et-panel-bg:     #FAF6F1;
+
+  --et-sig-warm:     hsl(32,  75%, 50%);
+  --et-sig-cold:     hsl(210, 20%, 64%);
+  --et-sig-dim:      hsl(0,    0%, 62%);
+  --et-sig-break:    hsl(28,  30%, 48%);
+}
+
+/* ── Base wrapper ────────────────────────────────────── */
+
+.essay-body-html {
+  font-size: 15px;
+  color: var(--et-ink);
+  line-height: 1.85;
+}
+
+/* All sections: reveal starts hidden, slight Y drop */
+.essay-body-html section {
+  position: relative;
+  padding-left: 1.75rem;
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+/* ══════════════════════════════════════════════════════
+   KEYFRAMES
+   ══════════════════════════════════════════════════════ */
+
+/* Presence breathing — 7s, 88–100% */
+@keyframes et-breathe {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.88; }
+}
+
+/* Warm word glow — amber light pulses in and out */
+@keyframes et-undulate {
+  0%, 100% { filter: drop-shadow(0 0 0 transparent); }
+  40%       { filter: drop-shadow(0 0 7px hsla(28, 78%, 52%, 0.42)); }
+}
+
+/* Cold letter-spacing contraction — things draw inward */
+@keyframes et-cold-contract {
+  0%, 100% { letter-spacing: -0.008em; }
+  50%       { letter-spacing: -0.024em; }
+}
+
+/* Cold opacity dim — the room loses light slowly */
+@keyframes et-cold-dim {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.88; }
+}
+
+/* Inflection jerk — single slow lurch, 500ms, one movement */
+@keyframes et-inflection-jerk {
+  0%   { transform: translateX(0); }
+  28%  { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+
+/* Market: rapid shallow pulse */
+@keyframes et-rapid-breathe {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.88; }
+}
+
+/* Signal break for withdrawn */
+@keyframes signal-break {
+  0%, 100% { opacity: 0.58; }
+  45%       { opacity: 0.15; }
+  55%       { opacity: 0.15; }
+}
+
+/* Slot cursor blink */
+@keyframes slot-cursor {
+  0%, 100% { opacity: 0; }
+  40%, 60%  { opacity: 0.5; }
+}
+
+/* ══════════════════════════════════════════════════════
+   TRANSITION TIMINGS BY STATE
+   ══════════════════════════════════════════════════════ */
+
+/* Presence: luxurious, enters from the left */
+.essay-body-html section[data-state="presence"],
+.essay-body-html section[data-signal="return"] {
+  transform: translateX(-14px);
+  transition: opacity 1.1s cubic-bezier(0.2, 0, 0, 1),
+              transform 1s cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Cold: snaps in */
+.essay-body-html section[data-state="cold"] {
+  transition: opacity 0.4s ease, transform 0.35s ease;
+}
+
+/* Dark: slow, reluctant */
+.essay-body-html section[data-state="dark"] {
+  transition: opacity 0.9s ease, transform 0.8s ease;
+}
+
+/* Withdrawn: quick, unresolved */
+.essay-body-html section[data-state="withdrawn"] {
+  transition: opacity 0.25s ease, transform 0.2s ease;
+}
+
+/* Market: snappy, definite */
+.essay-body-html section[data-state="market"] {
+  transition: opacity 0.45s ease, transform 0.4s ease;
+}
+
+/* Neutral sections */
+.essay-body-html section:not([data-state]) {
+  transition: opacity 0.7s ease, transform 0.6s ease;
+}
+
+/* ── Revealed state ───────────────────────────────────── */
+
+.essay-body-html section.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Presence: arrive from left, then breathe at 7s */
+.essay-body-html section[data-state="presence"].revealed,
+.essay-body-html section[data-signal="return"].revealed {
+  transform: translateX(0);
+  animation: et-breathe 7s ease-in-out infinite 1.1s;
+}
+
+/* Return signal: same breathing, slightly slower */
+.essay-body-html section[data-signal="return"].revealed {
+  animation-duration: 9s;
+}
+
+/* Cold: letter-spacing contracts, ink dims — two separate cycles */
+.essay-body-html section[data-state="cold"].revealed {
+  animation:
+    et-cold-contract 8s  ease-in-out infinite var(--shiver-delay, 0.4s),
+    et-cold-dim      11s ease-in-out infinite calc(var(--shiver-delay, 0.4s) + 3.2s);
+}
+
+/* Inflection jerk on withdrawn reveal (class added/removed by JS) */
+.essay-body-html section[data-state="withdrawn"].inflection {
+  animation: et-inflection-jerk 500ms ease-out forwards;
+}
+
+/* Market revealed: rhythmic compression only */
+.essay-body-html section[data-state="market"].revealed {
+  animation: et-rapid-breathe 2s ease-in-out infinite 0.4s;
+}
+
+/* ── Paragraphs ──────────────────────────────────────── */
+
+.essay-body-html p {
+  margin: 0 0 1em;
+}
+.essay-body-html p:last-child {
+  margin-bottom: 0;
+}
+
+/* Hover letter-spacing on presence paragraphs */
+.essay-body-html section[data-state="presence"] p {
+  transition: letter-spacing 0.5s ease;
+}
+.essay-body-html section[data-state="presence"] p:hover {
+  letter-spacing: 0.025em;
+}
+
+/* Clause paragraphs: geometric sans — the standard's own register */
+.essay-body-html .clause-para {
+  font-family: system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 0.93em;
+  letter-spacing: 0.008em;
+  line-height: 1.9;
+}
+
+/* ── Signal line ─────────────────────────────────────── */
+
+.essay-body-html section[data-state]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4em;
+  bottom: 0.4em;
+  width: 2px;
+  border-radius: 1px;
+}
+
+/* ════════════════════════════════════════════════════
+   STATE: PRESENCE
+   ════════════════════════════════════════════════════ */
+
+.essay-body-html section[data-state="presence"] {
+  color: var(--et-ink);
+  line-height: 2.1;
+  letter-spacing: 0.015em;
+}
+
+.essay-body-html section[data-state="presence"]::before {
+  background: linear-gradient(
+    to bottom,
+    hsl(34, 82%, 55%) 0%,
+    hsl(27, 68%, 43%) 100%
+  );
+  box-shadow: 0 0 8px 1px hsla(30, 70%, 60%, 0.35);
+  opacity: 0.82;
+}
+
+/* Signal return: dotted, quieter */
+.essay-body-html section[data-signal="return"]::before {
+  background: none;
+  box-shadow: none;
+  border-left: 2px dotted hsl(30, 58%, 54%);
+  opacity: 0.5;
+}
+
+/* Warm inline spans — colour only; glow applied to presence/return */
+.essay-body-html .warm {
+  color: var(--et-warm-accent);
+}
+
+/* Glow pulses in presence/return; no movement */
+.essay-body-html section[data-state="presence"] .warm,
+.essay-body-html section[data-signal="return"] .warm {
+  animation: et-undulate 5s ease-in-out infinite var(--warm-delay, 0s);
+}
+
+/* ════════════════════════════════════════════════════
+   STATE: COLD
+   No heating clause. Letters draw inward. The room
+   dims slowly. Cold is not a shake — it is a contraction.
+   ════════════════════════════════════════════════════ */
+
+.essay-body-html section[data-state="cold"] {
+  color: var(--et-cold-ink);
+  font-weight: 300;
+  line-height: 1.6;
+  letter-spacing: -0.008em;
+  background: hsla(210, 18%, 94%, 0.55);
+  border-radius: 3px;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
+.essay-body-html section[data-state="cold"]::before {
+  background: var(--et-sig-cold);
+  opacity: 0.38;
+  box-shadow: none;
+}
+
+.essay-body-html .faded {
+  letter-spacing: 0.26em;
+  opacity: 0.32;
+  color: hsl(210, 14%, 70%);
+}
+
+/* ════════════════════════════════════════════════════
+   STATE: DARK
+   No light. Text hidden behind a veil.
+   A lamp cursor reveals it — narrow beam, matchstick radius.
+   ════════════════════════════════════════════════════ */
+
+.essay-body-html section[data-state="dark"] {
+  color: var(--et-ink);
+  line-height: 1.78;
+  border-radius: 3px;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+  cursor: none;
+}
+
+/* Signal line floats above the overlay — a faint mark of presence */
+.essay-body-html section[data-state="dark"]::before {
+  background: var(--et-sig-dim);
+  opacity: 0.12;
+  box-shadow: none;
+  z-index: 4;
+}
+
+/* Overlay veil. Mask is punched open at cursor by JS via --lamp-x/y.
+   60px radius, tight falloff — a matchstick, not a torch. */
+.essay-body-html section[data-state="dark"]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--et-panel-bg, #FAF6F1);
+  pointer-events: none;
+  z-index: 2;
+  -webkit-mask-image: radial-gradient(
+    circle 60px at var(--lamp-x, -400px) var(--lamp-y, -400px),
+    transparent      0%,
+    transparent     48%,
+    rgba(0,0,0,0.7) 64%,
+    black           82%
+  );
+  mask-image: radial-gradient(
+    circle 60px at var(--lamp-x, -400px) var(--lamp-y, -400px),
+    transparent      0%,
+    transparent     48%,
+    rgba(0,0,0,0.7) 64%,
+    black           82%
+  );
+}
+
+/* ════════════════════════════════════════════════════
+   STATE: MARKET
+   ════════════════════════════════════════════════════ */
+
+.essay-body-html section[data-state="market"] {
+  color: var(--et-ink);
+  line-height: 1.58;
+  letter-spacing: -0.01em;
+  background: hsla(25, 5%, 90%, 0.4);
+  border-radius: 3px;
+  padding-top: 0.15rem;
+  padding-bottom: 0.15rem;
+}
+
+.essay-body-html section[data-state="market"]::before {
+  background: linear-gradient(
+    to bottom,
+    hsl(210, 16%, 62%) 0%,
+    hsl(25,   8%, 52%) 100%
+  );
+  opacity: 0.28;
+}
+
+/* ════════════════════════════════════════════════════
+   STATE: WITHDRAWN
+   ════════════════════════════════════════════════════ */
+
+.essay-body-html section[data-state="withdrawn"] {
+  color: var(--et-ink);
+  line-height: 2.85;
+}
+
+.essay-body-html section[data-state="withdrawn"]::before {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--et-sig-break)  0px,
+    var(--et-sig-break)  3px,
+    transparent          3px,
+    transparent          8px,
+    var(--et-sig-break)  8px,
+    var(--et-sig-break)  9px,
+    transparent          9px,
+    transparent         18px
+  );
+  opacity: 0.58;
+  animation: signal-break 1.8s ease-in-out infinite;
+}
+
+/* Scattered fragments — scatter carries the collapse */
+.essay-body-html .fragment {
+  display: inline-block;
+  transform:
+    translate(var(--frag-x, 0px), var(--frag-y, 0px))
+    rotate(var(--frag-rot, 0deg));
+  opacity: var(--frag-opacity, 1);
+}
+
+/* ════════════════════════════════════════════════════
+   LAMP CURSOR — warm amber, matchstick-scale glow
+   ════════════════════════════════════════════════════ */
+
+.et-lamp-cursor {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: hsl(42, 95%, 82%);
+  box-shadow:
+    0 0 6px 4px   hsla(38, 90%, 70%, 0.62),
+    0 0 18px 10px hsla(36, 80%, 60%, 0.30),
+    0 0 36px 20px hsla(34, 70%, 52%, 0.12);
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  will-change: left, top;
+}
+
+.et-lamp-cursor.visible {
+  opacity: 1;
+}
+
+/* ════════════════════════════════════════════════════
+   INLINE ELEMENTS
+   ════════════════════════════════════════════════════ */
+
+.essay-body-html .slot {
+  display: inline-block;
+  min-width: 2.4em;
+  height: 0.82em;
+  border-bottom: 1.5px solid var(--et-warm-accent);
+  vertical-align: baseline;
+  margin: 0 0.1em;
+  opacity: 0.45;
+  position: relative;
+}
+
+.essay-body-html .slot::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 1.5px;
+  background: var(--et-warm-accent);
+  opacity: 0;
+  animation: slot-cursor 2.8s ease-in-out infinite;
+}
+
+/* ── Section breaks ──────────────────────────────────── */
+
+.essay-body-html > .section-break {
+  padding-left: 1.75rem;
+  margin: 0.25rem 0 1.4rem;
+  color: hsl(25, 8%, 60%);
+  font-size: 0.88em;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  opacity: 1;
+  transform: none;
+}
+
+/* ── Notes ───────────────────────────────────────────── */
+
+.essay-body-html .essay-notes {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid hsl(25, 10%, 84%);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: hsl(25, 8%, 52%);
+  opacity: 1;
+  transform: none;
+}
+
+.essay-body-html .essay-notes h4 {
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: hsl(25, 8%, 62%);
+  margin: 0 0 0.9rem;
+  font-weight: normal;
+}
+
+.essay-body-html .essay-notes p {
+  margin: 0 0 0.6em;
+}
+
+.essay-body-html .essay-notes em {
+  font-style: italic;
+}
+
+/* ── Plain-reading toggle ────────────────────────────── */
+
+.plain-reading-toggle {
+  display: inline-block;
+  margin-bottom: 1.75rem;
+  background: none;
+  border: none;
+  border-bottom: 1px solid hsl(25, 8%, 72%);
+  padding: 0 0 2px;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(25, 8%, 60%);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.plain-reading-toggle:hover {
+  color: hsl(25, 8%, 28%);
+  border-color: hsl(25, 8%, 40%);
+}
+
+/* ════════════════════════════════════════════════════
+   PLAIN READING MODE
+   ════════════════════════════════════════════════════ */
+
+.plain-reading .essay-body-html section {
+  color: var(--et-ink) !important;
+  font-weight: inherit !important;
+  line-height: 1.75 !important;
+  letter-spacing: inherit !important;
+  background: transparent !important;
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+  cursor: auto !important;
+}
+
+.plain-reading .essay-body-html section[data-state="dark"]::after {
+  display: none;
+}
+
+.plain-reading .essay-body-html section::before {
+  display: none;
+}
+
+.plain-reading .essay-body-html .warm {
+  color: inherit !important;
+  animation: none !important;
+}
+
+.plain-reading .essay-body-html .faded {
+  color: inherit !important;
+  opacity: 1 !important;
+  letter-spacing: inherit !important;
+}
+
+.plain-reading .essay-body-html .fragment {
+  transform: none !important;
+  opacity: 1 !important;
+}
+
+.plain-reading .essay-body-html section p {
+  animation: none !important;
+  letter-spacing: inherit !important;
+  transition: none !important;
+}
+
+.plain-reading .essay-body-html .clause-para {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  letter-spacing: inherit !important;
+  line-height: inherit !important;
+}
+
+.plain-reading .essay-body-html .slot {
+  min-width: auto;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.5;
+}
+
+.plain-reading .essay-body-html .slot::before {
+  content: attr(aria-label);
+  font-style: italic;
+  font-size: 0.88em;
+  opacity: 0.7;
+}
+
+.plain-reading .essay-body-html .slot::after {
+  display: none;
+}
+
+/* ════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .essay-body-html section {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .essay-body-html section[data-state="withdrawn"]::before {
+    animation: none;
+    opacity: 0.45;
+  }
+
+  .essay-body-html .fragment {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .essay-body-html .warm {
+    animation: none !important;
+  }
+
+  .essay-body-html .slot::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .essay-body-html section[data-state="dark"]::after {
+    display: none;
+  }
+
+  .essay-body-html section[data-state="dark"] {
+    cursor: auto;
+  }
+}
+
+/* ════════════════════════════════════════════════════
+   DARK COLOUR SCHEME
+   ════════════════════════════════════════════════════ */
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --et-ink:         hsl(25,  10%, 82%);
+    --et-warm-accent: hsl(28,  52%, 66%);
+    --et-cold-ink:    hsl(210, 18%, 62%);
+    --et-dark-ink:    hsl(25,   5%, 45%);
+    --et-panel-bg:    hsl(24, 8%, 10%);
+  }
+
+  .essay-body-html section[data-state="cold"] {
+    background: hsla(210, 18%, 20%, 0.45);
+  }
+
+  .essay-body-html section[data-state="market"] {
+    background: hsla(25, 5%, 16%, 0.35);
+  }
+
+  .essay-body-html .essay-notes {
+    border-top-color: hsl(25, 8%, 28%);
+    color: hsl(25, 6%, 48%);
+  }
+
+  .et-lamp-cursor {
+    box-shadow:
+      0 0 6px 4px   hsla(38, 90%, 65%, 0.70),
+      0 0 18px 10px hsla(36, 80%, 55%, 0.38),
+      0 0 36px 20px hsla(34, 70%, 48%, 0.18);
+  }
+}

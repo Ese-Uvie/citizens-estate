@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Citizens</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <canvas id="citizens-canvas"></canvas>
+
+  <div id="arrival-overlay"></div>
+  <div id="vignette"></div>
+
+  <div id="season-indicator"></div>
+
+  <nav id="estate-nav">
+    <button data-estate="Planning">Planning</button>
+    <button data-estate="Community">Community</button>
+    <button data-estate="Economy">Economy</button>
+    <button data-estate="Time">Time</button>
+    <button data-estate="Memory">Memory</button>
+    <span class="nav-sep" aria-hidden="true"></span>
+    <button data-estate="Common" class="nav-common">The Common</button>
+  </nav>
+
+  <div id="essay-panel">
+    <button class="close-btn" id="essay-close">&times;</button>
+    <div id="economy-controls" class="economy-controls hidden">
+      <div class="econ-control-group">
+        <label>Investment</label>
+        <div class="econ-toggle" data-axis="investment">
+          <button data-level="1" title="Neglect">1</button>
+          <button data-level="2" title="Maintenance" class="active">2</button>
+          <button data-level="3" title="Renewal">3</button>
+          <button data-level="4" title="Capital Surge">4</button>
+        </div>
+        <span class="econ-label" id="investment-label">Maintenance</span>
+      </div>
+      <div class="econ-control-group">
+        <label>Control</label>
+        <div class="econ-toggle" data-axis="control">
+          <button data-level="1" title="Organic">1</button>
+          <button data-level="2" title="Managed" class="active">2</button>
+          <button data-level="3" title="Rationalised">3</button>
+          <button data-level="4" title="Optimised">4</button>
+        </div>
+        <span class="econ-label" id="control-label">Managed</span>
+      </div>
+    </div>
+    <div id="essay-content"></div>
+  </div>
+
+  <button id="library-toggle">Library</button>
+  <div id="library-panel">
+    <div class="library-header">
+      <h3>Essays</h3>
+      <button class="close-btn" id="library-close">&times;</button>
+    </div>
+    <div id="library-list"></div>
+  </div>
+
+  <button id="submit-toggle">+ Submit an Idea</button>
+
+  <div id="submit-panel">
+    <div class="submit-backdrop" id="submit-backdrop"></div>
+    <form id="essay-form">
+      <h3>Submit an Idea</h3>
+      <input name="title" placeholder="Title" required maxlength="80" />
+      <input name="author" placeholder="Your name (optional)" maxlength="40" />
+      <select name="estate">
+        <option value="Planning">Planning</option>
+        <option value="Community">Community</option>
+        <option value="Economy">Economy</option>
+        <option value="Time">Time</option>
+        <option value="Memory">Memory</option>
+      </select>
+      <textarea name="body" placeholder="Your essay..." required rows="8" maxlength="5000"></textarea>
+      <div class="form-actions">
+        <button type="button" id="submit-cancel">Cancel</button>
+        <button type="submit">Place on the Estate</button>
+      </div>
+    </form>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Only the site and the essays are published; planning docs, notes,
+# backups and screenshots stay local.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/index.html
+!/style.css
+!/package.json
+!/package-lock.json
+!/vite.config.js
+!/src/
+!/essays/
+!/public/
+
+# The backing track is a commercial recording and is not redistributed.
+*.mp3
+src/*.tmp
+.DS_Store

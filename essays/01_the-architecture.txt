@@ -1,0 +1,77 @@
+Title:    The Architecture
+Estate:   Planning
+Type:     Phase I, Week 2 — opens Act 1
+Author:   Citizens Editorial
+Status:   FINAL — synced to website (src/essays.js) and archived in final essays/
+
+—
+
+I grew up on the Heygate. The radiator in our front room was a flat steel panel set under the window, painted the same municipal cream as the wall, warm to the hand from October through to April. I did not think of it as a decision. It was there, like the window above it, like the light that came into the room from two sides. Years later I understood that all of it had been decided in advance: the warmth in the room, the cupboard in the hall deep enough to lose a bicycle in. Someone had sat down and worked out what a person needed, and had written it down as a number.
+
+The number had a name. The Parker Morris standard, set out in 1961 in a report called Homes for Today and Tomorrow and made compulsory for all council housing in 1969, was the closest the British state ever came to writing down, in plain measurement, what a human body needs to live well indoors.¹ It did not prescribe a style. It described a person. It assumed a body that grew cold, that owned things, that needed at times to be alone, and it instructed the builder. The committee put the case in its own words: 'a good house or flat can never be made out of premises which are too small', and a home 'must be something of which they can be proud and in which they can express the fulness of their lives'.¹
+
+The heating clause is the one I keep returning to. It named a temperature for every room: eighteen degrees for the living and dining rooms, thirteen for the kitchen and the passages, measured on a day when it stood at minus one outside.² So a child could sit at the table and do their homework without a coat on. That was what the clause was written to do. Warmth here was not comfort. It was an entitlement, specified to the degree.
+
+There was a clause for storage: in a flat, fifteen square feet of it inside the front door and twenty more outside it.³ There was a clause that a flat for four people should hold at least seven hundred and fifty square feet — seventy square metres, in the measure we use now — so that the people inside it were not pressed up against one another.⁴ The philosopher Gaston Bachelard called the house our first universe, the place in which a self first learns that it is a self; the standard, without putting it so grandly, worked towards the same end.⁵ A room of one's own was not, in this arithmetic, a luxury. It was the precondition of an inner life.
+
+A standard is a signal. The state, looking at a citizen, declares in numbers what that citizen is owed; the builder reads the signal and answers it in brick and steel. For close on two decades, the signal held.
+
+—
+
+To understand what the standard was for, you have to look at what stood before it. The streets it cleared in Walworth were brick two-up-two-downs from the 1850s and 1860s, run up at speed for a city swelling with new arrivals, and by the time the council reached them they had been subdivided until two families shared the floor space the standard would later allot to one.⁶ Read the standard backwards and the slum appears. Each clause marks an absence.
+
+There was no heating clause, so there was the cold. A coal fire in one room, lit when there was coal to light it, and beyond its short reach the damp working into the plaster and into the chest. Warmth was a private labour, won or lost by each household alone.
+
+There was no requirement for natural light, so there was the dark. Rooms gave onto wells and party walls; the sun, if it came at all, came secondhand. A back room could pass a whole day in a brown gloom that no lamp quite lifted.
+
+There was no bathroom minimum, so there was the yard. The privy stood outside, shared between households, and a bath meant a tin tub filled by hand at the copper. Mr Colgan, who had survived a Japanese prison camp and the building of the bridge over the River Kwai, came in his old age into a Heygate flat and treated its indoor lavatory as a small political miracle.⁷ Henry and May Gardener, after twenty-seven years in a single Walworth house, watched their grown son John take a room of his own at twenty-six.⁸
+
+—
+
+There was a case against all of this, and it ought to be put fairly. The standards were expensive. They bound councils that might otherwise have built more homes, sooner, to looser specifications. They assumed that a committee could know a family's needs more exactly than the family, or the market, ever could. By the late 1970s, with public money short, the proposition that the state should stop dictating the size of other people's rooms had a real and reasonable constituency.
+
+In 1980 the proposition won. The Local Government, Planning and Land Act stripped the standard of its compulsory force.⁹ Another Act the same year handed sitting tenants the right to buy their homes, and the public stock began its long passage into private hands.¹⁰ The measuring instrument was not lowered. It was put down.
+
+And then nothing. No new number. No smaller body specified, no lesser warmth named, no floor beneath which a room could not fall, because there was no longer any floor. The signal simply stopped, and the builder, reading silence, built to the only instruction left, which was the price. With nothing to answer to, building answered the market instead, and the market does not measure need. It measures what people will pay.
+
+—
+
+The Heygate came down between 2011 and 2014.¹¹ What occupies its ground now is called Elephant Park. For thirty-five years after 1980, England set no national space standard at all; the measured idea of what a person was owed simply lapsed.¹² A standard of a kind returned in 2015, applied where a council adopts it, as London does. It is a lesser ambition than the old one, and builders build to it and no further, because a minimum is the only instruction the market reads. It would be too neat to say that homes have simply shrunk since; the honest record is mixed, and some have grown.¹³ What has gone is the question. Beneath the standard's reach altogether, developers now cut homes of thirteen square metres out of old office blocks — permitted development, the rule is called — and let them: less than half of what the committee of 1961 reckoned the floor of a single life.¹⁴ A one-bedroom flat at Elephant Park starts at seven hundred and twenty-nine thousand pounds.¹⁵
+
+When the council emptied the estate, my father and I moved into a flat in the Strata tower nearby, the dark glass column with the three turbines at its crown. The setting was, by any measure, the grander one. It had a high floor, and a long view that the old estate had never offered. It was also the lesser place to live. The rooms served the elevation rather than the day; the light arrived where the design wanted it seen, not where a person in the flat would have asked for it. It worked as a thing to be looked at. It worked less well as a thing to be lived in.
+
+In that flat I thought of the front room on the Heygate. The radiator beneath the window. The light coming in from the east in the morning and the west by the time the tea was made, so that the room was never wholly dark until you chose to make it so. None of it was luxury. All of it had been decided, by people who had sat down and reckoned, in degrees and in square feet, what a life needs to be lived. No one has done that reckoning since. The number that once told the brick what we were owed is not lower now. There is no number. I think still of the room, and of the light arriving from two sides of it, and of a child at the table in the warmth, not yet knowing that the warmth was an argument: one the country once had with itself, and won, and has chosen not to have again.
+
+—
+
+NOTES
+
+¹  Homes for Today and Tomorrow, Report of the Parker Morris Committee (HMSO, 1961). The standards became mandatory for dwellings in the new towns in 1967 and for all council housing in 1969. Quotations from the report as reproduced in Jules Birch, 'Parker Morris and Homes for Today and Tomorrow', Inside Housing / julesbirch.com, 19 February 2019, and John Grindrod, Living Room (BBC Radio 4, 2019). See also the Ministry of Housing's Design Bulletin 6, Space in the Home (HMSO, 1963).
+
+²  Parker Morris heating standard: living and dining spaces to be maintained at 18°C (64.4°F) and the kitchen and circulation spaces at 13°C (55.4°F) at an external temperature of −1°C (30.2°F). Homes for Today and Tomorrow (1961).
+
+³  General storage for flats and maisonettes: 15 sq ft (1.39 m²) inside the dwelling and 20 sq ft (1.86 m²) outside it; houses, 50 sq ft (4.65 m²). Ibid., table of recommended standards.
+
+⁴  Least net floor area for a four-person flat: 750 sq ft (69.7 m²), or 720 sq ft where access is by balcony; for a four-person two-storey semi-detached or end-of-terrace house, 770 sq ft (71.5 m²). Ibid., table of recommended standards.
+
+⁵  Gaston Bachelard, The Poetics of Space (La poétique de l'espace, 1958; trans. Maria Jolas, 1964). The house as 'our first universe, a real cosmos in every sense of the word.'
+
+⁶  County of London Plan, prepared for the LCC by J. H. Forshaw and Patrick Abercrombie (1943), which marked the Walworth district for substantial reconstruction. On the Victorian building stock, see the project's source archive.
+
+⁷  'Back in its Heyday — The Heygate through the years', Southwark News, 28 November 2013. Mr Colgan, Ashenden block. His account refers to the Burma–Siam Railway and a bridge over the Mae Klong (the waterway later renamed the Khwae Yai); the text keeps the popular form in which the story has always been told.
+
+⁸  Ibid. Henry and May Gardener, formerly of Sturgeon Road.
+
+⁹  Local Government, Planning and Land Act 1980. The mandatory status of the Parker Morris standards was ended by the incoming Conservative government as part of a wider reduction in public spending.
+
+¹⁰ Housing Act 1980, which introduced the Right to Buy for secure council tenants.
+
+¹¹ The Heygate Estate, Walworth — designed by Tim Tinker for the Southwark Borough Architects' Department, built 1971–1974 and comprising 1,214 homes — was demolished between 2011 and 2014.
+
+¹² Between the Local Government, Planning and Land Act 1980 and 2015, England prescribed no national minimum for the size of a new home. The Nationally Described Space Standard (2015) is optional, taking effect only where a local planning authority adopts it through its local plan; the Greater London Authority applies it. Its minimum for a one-bedroom, two-person flat is 50 square metres (single storey).
+
+¹³ Floor Space in English Homes (MHCLG, English Housing Survey report, 2018), which found that recently built homes have grown on some measures while room sizes have fallen since 1980 as en-suite bathrooms and utility rooms multiplied; see also Savills, 'Size Matters' (2015), and Birch (op. cit.) on the misuse of the 'smallest homes in Western Europe' claim.
+
+¹⁴ Dwellings of 13–25 square metres created in office-to-residential conversions under permitted development: Birch (op. cit.); Grindrod, Living Room (BBC Radio 4, 2019). The Parker Morris least floor area for a one-person flat was 320 sq ft (29.7 m²).
+
+¹⁵ Elephant Park (Lendlease), Elephant & Castle: one-bedroom apartments advertised from £729,000, 2025.

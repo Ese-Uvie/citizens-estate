@@ -29,6 +29,10 @@ const entranceGlows = []
 // down. Estate coordinates; spans are [x0, z0, x1, z1, y0, y1], landing on
 // the decks the typology builds (src/typology.js); cores are [x, z, height].
 // Routes are invented, not surveyed: this is how these estates connected.
+// Deck surfaces (tools/archive-skin/walkways.json), shared out so neighbouring
+// estates' networks don't repeat the same grey.
+const WALK_SURFACE = { Planning: 'surface-b', Community: 'surface', Economy: 'surface-c', Time: 'surface-b', Memory: 'surface' }
+
 export const WALKWAYS = {
   Planning: {
     spans: [
@@ -278,8 +282,8 @@ function buildParallelSlabs(center, essayIds, concreteColor) {
     { width: 22, length: 28, height: 7, depth: 7, x: center.x + 2, z: center.z - 4, essayId: essayIds[1], windowRows: 3, skin: 'planning-slab' },
     // Long horizontal slab 2 (offset)
     { width: 12, height: 10, depth: 6, x: center.x - 8, z: center.z + 8, essayId: essayIds[2], windowRows: 4, skin: 'planning-tall' },
-  ])
-  g.add(buildWalkways(WALKWAYS.Planning, concreteColor))
+  ], WALK_SURFACE.Planning)
+  g.add(buildWalkways(WALKWAYS.Planning, concreteColor, WALK_SURFACE.Planning))
 
   // Connecting pathway
   addPath(g, center.x - 2, center.z + 1, 6, 16)
@@ -313,8 +317,8 @@ function buildCourtyard(center, essayIds, concreteColor) {
     { width: 20, height: 5, depth: 5, x: center.x, z: center.z - 6, essayId: essayIds[0], windowRows: 2, skin: 'community-back' },
     { width: 5, height: 5, depth: 14, x: center.x - 10, z: center.z + 2, essayId: null, windowRows: 2, skin: 'community-left', deckSide: 1 },
     { width: 5, height: 6, depth: 14, x: center.x + 10, z: center.z + 2, essayId: essayIds[1], windowRows: 3, skin: 'community-right', deckSide: -1 },
-  ])
-  g.add(buildWalkways(WALKWAYS.Community, concreteColor))
+  ], WALK_SURFACE.Community)
+  g.add(buildWalkways(WALKWAYS.Community, concreteColor, WALK_SURFACE.Community))
 
   // Courtyard ground (lighter concrete)
   addPath(g, center.x, center.z + 2, 18, 12)
@@ -340,8 +344,8 @@ function buildLShape(center, essayIds, concreteColor) {
     { width: 6, height: 7, depth: 16, x: center.x - 8, z: center.z + 5, essayId: essayIds[1], windowRows: 3, skin: 'economy-wing', deckSide: 1 },
     // Corner junction — the hinge of the L, so no decks of its own
     { width: 6, height: 5, depth: 6, x: center.x - 8, z: center.z - 3, essayId: null, windowRows: 2, skin: 'economy-corner', decks: false },
-  ])
-  g.add(buildWalkways(WALKWAYS.Economy, concreteColor))
+  ], WALK_SURFACE.Economy)
+  g.add(buildWalkways(WALKWAYS.Economy, concreteColor, WALK_SURFACE.Economy))
 
   addPath(g, center.x + 2, center.z + 5, 10, 8)
   addEstateTrees(g, center, 8, rng, 2)
@@ -362,8 +366,8 @@ function buildTowerCluster(center, essayIds, concreteColor) {
     { width: 8, height: 18, depth: 8, x: center.x - 2, z: center.z - 2, essayId: essayIds[0], windowRows: 6, skin: 'time-tower' },
     // Low podium block wrapping the base
     { width: 16, height: 4, depth: 10, x: center.x + 2, z: center.z + 6, essayId: essayIds[1], windowRows: 2, skin: 'time-podium' },
-  ])
-  g.add(buildWalkways(WALKWAYS.Time, concreteColor))
+  ], WALK_SURFACE.Time)
+  g.add(buildWalkways(WALKWAYS.Time, concreteColor, WALK_SURFACE.Time))
 
   addPath(g, center.x + 4, center.z - 2, 8, 6)
   addEstateTrees(g, center, 10, rng, 3)
@@ -385,8 +389,8 @@ function buildTerraced(center, essayIds, concreteColor) {
     // Slight rotation for spatial tension
     { width: 16, height: 5, depth: 5, x: center.x + 1, z: center.z, essayId: null, windowRows: 2, skin: 'memory-mid', rotationY: 0.04 },
     { width: 14, height: 3.5, depth: 5, x: center.x + 2, z: center.z + 6, essayId: essayIds[1], windowRows: 1, skin: 'memory-low' },
-  ])
-  g.add(buildWalkways(WALKWAYS.Memory, concreteColor))
+  ], WALK_SURFACE.Memory)
+  g.add(buildWalkways(WALKWAYS.Memory, concreteColor, WALK_SURFACE.Memory))
 
   // Connecting stairs between levels (decorative)
   for (let step = 0; step < 4; step++) {
@@ -411,8 +415,8 @@ function buildTerraced(center, essayIds, concreteColor) {
 // ── Shared building primitives ──────────────────────────
 
 // Builds an estate's blocks together, so each can see its neighbours.
-function addBlocks(g, concreteColor, blocks) {
-  const cfgs = blocks.map((b) => ({ concreteColor, ...b }))
+function addBlocks(g, concreteColor, blocks, walkSurface) {
+  const cfgs = blocks.map((b) => ({ concreteColor, walkSurface, ...b }))
   for (const cfg of cfgs) g.add(createSlabBlock(cfg, cfgs))
 }
 

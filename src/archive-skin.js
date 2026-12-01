@@ -47,7 +47,7 @@ export function loadTexture(file) {
     const waiting = []
     const base = loader.load(TEXTURE_DIR + file, () => waiting.splice(0).forEach((fn) => fn()))
     base.colorSpace = THREE.SRGBColorSpace
-    base.anisotropy = 4
+    base.anisotropy = 8      // decks are often seen at a grazing angle in walkway views
     entry = { base, whenLoaded: (fn) => (base.image?.width ? fn() : waiting.push(fn)) }
     textures.set(file, entry)
   }
@@ -93,7 +93,7 @@ export function ownCopyMaterial(file, setup) {
 }
 
 export function skinMaterial(skin, face, faceW, faceH) {
-  const file = `${skin}-${face}.jpg`
+  const file = `${skin}-${face}.webp`
   if (TILED.has(face)) {
     // Tile across the face at the photo's own proportions, never stretched.
     return ownCopyMaterial(file, (map, image) => {

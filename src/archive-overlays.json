@@ -6,8 +6,8 @@
   "u": 0.7,
   "v": 0.75,
   "width": 4.0,
-  "aspect": 5.0127,
-  "tilt": 0.0691
+  "aspect": 4.8824,
+  "tilt": -0.0778
  },
  {
   "id": "danger-site",
@@ -26,8 +26,8 @@
   "u": 0.5,
   "v": 0.35,
   "width": 2.0,
-  "aspect": 0.6408,
-  "tilt": 0.0484
+  "aspect": 0.6424,
+  "tilt": 0.1103
  },
  {
   "id": "hand-drawing-houses",
@@ -37,7 +37,7 @@
   "v": 0.55,
   "width": 2.4,
   "aspect": 0.6908,
-  "tilt": 0.1011
+  "tilt": -0.0928
  },
  {
   "id": "this-is-a-walkway",
@@ -46,8 +46,8 @@
   "u": 0.5,
   "v": 0.55,
   "width": 1.0,
-  "aspect": 0.8962,
-  "tilt": -0.1168
+  "aspect": 0.8955,
+  "tilt": 0.1063
  },
  {
   "id": "down-with-fences",
@@ -56,8 +56,8 @@
   "u": 0.3,
   "v": 0.55,
   "width": 2.2,
-  "aspect": 0.8986,
-  "tilt": 0.0993
+  "aspect": 0.8983,
+  "tilt": -0.0849
  },
  {
   "id": "scarecrow",
@@ -66,8 +66,8 @@
   "u": 0.75,
   "v": 0.5,
   "width": 2.0,
-  "aspect": 0.8483,
-  "tilt": 0.0445
+  "aspect": 0.8494,
+  "tilt": 0.109
  },
  {
   "id": "pink-elephant",
@@ -76,8 +76,8 @@
   "u": 0.2,
   "v": 0.55,
   "width": 2.6,
-  "aspect": 1.1247,
-  "tilt": -0.1185
+  "aspect": 1.1238,
+  "tilt": -0.0982
  },
  {
   "id": "live-in-a-cage",
@@ -86,8 +86,8 @@
   "u": 0.75,
   "v": 0.62,
   "width": 3.2,
-  "aspect": 2.0718,
-  "tilt": 0.1108
+  "aspect": 2.061,
+  "tilt": 0.0474
  },
  {
   "id": "happy-spring",
@@ -96,8 +96,8 @@
   "u": 0.35,
   "v": 0.6,
   "width": 2.4,
-  "aspect": 1.6157,
-  "tilt": -0.0821
+  "aspect": 1.6209,
+  "tilt": 0.0975
  },
  {
   "id": "watching-eye",
@@ -106,8 +106,8 @@
   "u": 0.5,
   "v": 0.5,
   "width": 2.0,
-  "aspect": 0.7846,
-  "tilt": 0.0031
+  "aspect": 0.7857,
+  "tilt": -0.0283
  },
  {
   "id": "affordable-housing",
@@ -116,8 +116,8 @@
   "u": 0.78,
   "v": 0.5,
   "width": 2.6,
-  "aspect": 0.972,
-  "tilt": 0.0002
+  "aspect": 0.9721,
+  "tilt": -0.0629
  },
  {
   "id": "like-bot",
@@ -126,8 +126,8 @@
   "u": 0.5,
   "v": 0.5,
   "width": 1.8,
-  "aspect": 1.0414,
-  "tilt": 0.0135
+  "aspect": 1.044,
+  "tilt": 0.0394
  },
  {
   "id": "starve-us-out",
@@ -136,8 +136,8 @@
   "u": 0.4,
   "v": 0.55,
   "width": 5.0,
-  "aspect": 1.6094,
-  "tilt": -0.0177
+  "aspect": 1.6132,
+  "tilt": -0.0606
  },
  {
   "id": "talk-talk",
@@ -146,8 +146,8 @@
   "u": 0.5,
   "v": 0.5,
   "width": 2.6,
-  "aspect": 1.1247,
-  "tilt": -0.0127
+  "aspect": 1.1238,
+  "tilt": -0.0681
  },
  {
   "id": "no-demolitions",
@@ -156,8 +156,8 @@
   "u": 0.5,
   "v": 0.3,
   "width": 4.4,
-  "aspect": 2.2971,
-  "tilt": 0.0935
+  "aspect": 2.2857,
+  "tilt": 0.1209
  },
  {
   "id": "hired-thugs",
@@ -166,8 +166,8 @@
   "u": 0.5,
   "v": 0.2,
   "width": 2.2,
-  "aspect": 1.5372,
-  "tilt": -0.0706
+  "aspect": 1.5357,
+  "tilt": 0.0319
  },
  {
   "id": "left-hanging",
@@ -176,8 +176,8 @@
   "u": 0.3,
   "v": 0.5,
   "width": 2.6,
-  "aspect": 1.3867,
-  "tilt": 0.0263
+  "aspect": 1.3896,
+  "tilt": 0.001
  },
  {
   "id": "creatures",
@@ -186,8 +186,8 @@
   "u": 0.5,
   "v": 0.5,
   "width": 3.2,
-  "aspect": 1.4007,
-  "tilt": 0.0456
+  "aspect": 1.4008,
+  "tilt": 0.0051
  },
  {
   "id": "aylesbury-endures",
@@ -196,8 +196,8 @@
   "u": 0.35,
   "v": 0.5,
   "width": 3.0,
-  "aspect": 1.2981,
-  "tilt": -0.0571
+  "aspect": 1.2985,
+  "tilt": 0.0914
  },
  {
   "id": "still-occupied",
@@ -206,8 +206,8 @@
   "u": 0.7,
   "v": 0.5,
   "width": 1.6,
-  "aspect": 1.0254,
-  "tilt": 0.1125
+  "aspect": 1.0258,
+  "tilt": -0.0673
  },
  {
   "id": "crocodile",
@@ -216,8 +216,8 @@
   "u": 0.5,
   "v": 0.5,
   "width": 2.0,
-  "aspect": 0.8024,
-  "tilt": -0.0364
+  "aspect": 0.8029,
+  "tilt": -0.0595
  },
  {
   "id": "phone-box",
@@ -236,7 +236,7 @@
   "u": 0.5,
   "v": 0.5,
   "width": 2.0,
-  "aspect": 1.1008,
-  "tilt": -0.032
+  "aspect": 1.0994,
+  "tilt": -0.1147
  }
 ]

@@ -73,36 +73,6 @@
       ]
     },
     {
-      "key": "deck",
-      "source": "2d32324f05",
-      "crop": [
-        0.3,
-        0.65,
-        0.7,
-        1
-      ],
-      "size": [
-        15,
-        1.5
-      ],
-      "tile": true
-    },
-    {
-      "key": "parapet",
-      "source": "371b0bf94f",
-      "crop": [
-        0,
-        0.62,
-        0.3,
-        0.78
-      ],
-      "size": [
-        15,
-        0.5
-      ],
-      "tile": true
-    },
-    {
       "key": "roof",
       "source": "28c6cd2264",
       "sample": [

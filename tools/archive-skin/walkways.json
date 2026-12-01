@@ -1,6 +1,6 @@
 {
   "block": "walkways",
-  "note": "Textures for the raised walkway network (decks, bridges, stair cores), shared by the shape studies. Treated 'wet': darker and greyer than the walls, for rain-dark concrete.",
+  "note": "Textures for the raised walkway network (decks, bridges, stair cores), shared by the shape studies. Three deck surfaces (leafy wet slabs, tarmac, stairwell concrete) are shared out between the estates so the network doesn't repeat. Treated 'wet': darker and greyer than the walls, for rain-dark concrete.",
   "faces": [
     {
       "key": "surface",
@@ -29,38 +29,6 @@
       "size": [
         10,
         0.6
-      ],
-      "tile": true,
-      "wet": true
-    },
-    {
-      "key": "mural",
-      "source": "031a42b986",
-      "crop": [
-        0.05,
-        0.3,
-        0.6,
-        0.55
-      ],
-      "size": [
-        10,
-        0.9
-      ],
-      "tile": true,
-      "wet": true
-    },
-    {
-      "key": "fascia",
-      "source": "031a42b986",
-      "crop": [
-        0,
-        0.6,
-        1,
-        0.68
-      ],
-      "size": [
-        10,
-        0.4
       ],
       "tile": true,
       "wet": true
@@ -107,6 +75,36 @@
       "size": [
         2.4,
         8
+      ],
+      "wet": true
+    },
+    {
+      "key": "surface-b",
+      "source": "031a42b986",
+      "sample": [
+        0.5,
+        0.86,
+        0.95,
+        0.97
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "wet": true
+    },
+    {
+      "key": "surface-c",
+      "source": "124967e5c7",
+      "sample": [
+        0.32,
+        0.86,
+        0.62,
+        0.97
+      ],
+      "size": [
+        3,
+        3
       ],
       "wet": true
     }

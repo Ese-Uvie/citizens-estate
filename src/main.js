@@ -210,9 +210,10 @@ class CitizensEstate {
       const center = box.getCenter(new THREE.Vector3()).setY(0)
       box.getSize(size)
       const walkways = []
-      // One deck per block: the longest, on a middle floor, so it's seen in context.
+      // One deck per block: the longest, and of those the highest, so the view
+      // along it opens to the sky instead of the underside of the deck above.
       for (const b of blocks) {
-        const decks = [...b.userData.typology.decks].sort((p, q) => (q.x1 - q.x0) - (p.x1 - p.x0) || Math.abs(p.y - 3.5) - Math.abs(q.y - 3.5))
+        const decks = [...b.userData.typology.decks].sort((p, q) => (q.x1 - q.x0) - (p.x1 - p.x0) || q.y - p.y)
         const d = decks[0]
         if (!d || d.x1 - d.x0 < 6) continue
         const frame = b.children[0]

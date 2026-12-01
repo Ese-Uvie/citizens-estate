@@ -11,10 +11,6 @@ under the same licence; NC images are for non-commercial use only.
   Used on: community-back/back
 - **Chiltern (3669404142)** by secretlondon123 from London, England, CC BY-SA 2.0, <https://commons.wikimedia.org/wiki/File:Chiltern_(3669404142).jpg>  
   Used on: community-back/end, economy-wing/front, economy-wing/back, memory-mid/end, planning-forward/back, time-tower/end
-- **Heygate Estate London** by deep470, CC BY-NC 2.0, <https://www.flickr.com/photos/42274283@N08/6602565283>  
-  Used on: community-back/deck, planning-forward/deck, planning-slab/deck, walkways/surface
-- **Heygate Estate** by SomeDriftwood, CC BY-NC 2.0, <https://www.flickr.com/photos/94058312@N00/3745946404>  
-  Used on: community-back/parapet, planning-slab/front, planning-slab/parapet, time-bridge/surface
 - **Aylesbury 1** by iamguy, CC BY 2.0, <https://www.flickr.com/photos/12288341@N00/15165459282>  
   Used on: community-back/roof, economy-long/roof, memory-top/roof, planning-slab/roof, time-tower/roof
 - **Beaconsfield Road, London 2025-04-26** by Roy Katzenberg, CC BY 2.0, <https://commons.wikimedia.org/wiki/File:Beaconsfield_Road,_London_2025-04-26.jpg>  
@@ -51,14 +47,14 @@ under the same licence; NC images are for non-commercial use only.
   Used on: memory-mid/front
 - **Aylesbury Estate, Taplow 1** by C Ford, user:Secretlondon, CC BY-SA 3.0, <https://commons.wikimedia.org/wiki/File:Aylesbury_Estate,_Taplow_1.jpg>  
   Used on: memory-mid/back, planning-tall/front
-- **Aylesbury Estate** by -AX-, CC BY-NC 2.0, <https://www.flickr.com/photos/8250978@N04/3216611358>  
-  Used on: memory-mid/deck, planning-tall/deck
 - **Heygate Estate - Elephant and Castle** by SomeDriftwood, CC BY-NC 2.0, <https://www.flickr.com/photos/94058312@N00/4764639823>  
-  Used on: memory-mid/parapet, memory-top/front, memory-top/deck, memory-top/parapet, planning-forward/parapet, planning-tall/parapet, time-bridge/parapet, walkways/parapet
+  Used on: memory-top/front, walkways/parapet
 - **Aylesbury Estate Block from Burgess Park (01)** by Ethan Doyle White, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Aylesbury_Estate_Block_from_Burgess_Park_(01).jpg>  
   Used on: memory-top/back
 - **Heygate Estate - Elephant and Castle** by SomeDriftwood, CC BY-NC 2.0, <https://www.flickr.com/photos/94058312@N00/4768919704>  
   Used on: planning-forward/front
+- **Heygate Estate** by SomeDriftwood, CC BY-NC 2.0, <https://www.flickr.com/photos/94058312@N00/3745946404>  
+  Used on: planning-slab/front
 - **Aylesbury Nov 2014** by Paul Watt, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Aylesbury_Nov_2014.JPG>  
   Used on: planning-slab/back, planning-tall/back, time-tower/back
 - **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624429708>  
@@ -69,14 +65,16 @@ under the same licence; NC images are for non-commercial use only.
   Used on: time-podium/end
 - **Chiltern House, Portland Street SE17 Aylesbury Estate** by sludgegulper, CC BY-SA 2.0, <https://commons.wikimedia.org/wiki/File:Chiltern_House,_Portland_Street_SE17_Aylesbury_Estate.jpg>  
   Used on: time-tower/front
-- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624430022>  
-  Used on: walkways/mural, walkways/fascia
+- **Heygate Estate London** by deep470, CC BY-NC 2.0, <https://www.flickr.com/photos/42274283@N08/6602565283>  
+  Used on: walkways/surface
 - **Aylesbury Estate** by -AX-, CC BY-NC 2.0, <https://www.flickr.com/photos/8250978@N04/3216610362>  
   Used on: walkways/core
 - **Heygate Estate** by Nicobobinus, CC BY-NC 2.0, <https://www.flickr.com/photos/28911620@N00/2631646213>  
-  Used on: walkways/core-side
+  Used on: walkways/core-side, walkways/surface-c
 - **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624430768>  
   Used on: walkways/core-stair
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624430022>  
+  Used on: walkways/surface-b
 - **Protest signs against the demolition of the Aylesbury Estate, March 2015 07** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_07.jpg>  
   Used on: overlay its-not-too-late on time-podium
 - **Heygate Estate demolition (3) - geograph.org.uk - 4214286** by Stephen Craven, CC BY-SA 2.0, <https://commons.wikimedia.org/wiki/File:Heygate_Estate_demolition_(3)_-_geograph.org.uk_-_4214286.jpg>  

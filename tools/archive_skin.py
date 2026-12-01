@@ -7,7 +7,7 @@ size in scene units. Run from the repo root:
     tools/.venv/bin/python tools/archive_skin.py            # every block
     tools/.venv/bin/python tools/archive_skin.py planning-slab
 
-Writes public/textures/archive/<block>-<face>.jpg and regenerates
+Writes public/textures/archive/<block>-<face>.webp and regenerates
 sources/credits.md. sources/originals is only ever read.
 
 Overlays: tools/archive-overlays.json lists torn-paper fragments to paste
@@ -42,15 +42,15 @@ OVERLAY_MANIFEST = os.path.join(ROOT, "src", "archive-overlays.json")
 PICKS = os.path.join(ROOT, "sources", "picks.json")
 CREDITS = os.path.join(ROOT, "sources", "credits.md")
 
-PX_PER_UNIT = 64      # texture density; never upscales past the source crop
+PX_PER_UNIT = 48      # texture density; never upscales past the source crop
 BLACK_PCT = 8        # luminance percentile pushed to pure black
 WHITE_PCT = 93        # luminance percentile pushed to pure white
 MIN_RANGE = 0.4       # caps the stretch on low-contrast images (plain surfaces)
 GRAIN = 0.07          # toner grain strength, 0-1
 MISREG_PER_PX = 1 / 350  # channel offset as a fraction of texture width
-SWATCH_PX = 512       # material swatches are square tiles this size
+SWATCH_PX = 256       # material swatches are square tiles this size (one per 3 units)
 PATCH_PX = 40         # pieces of the sample a swatch is built from
-FRAGMENT_PX = 384     # longest edge of an overlay fragment's photo
+FRAGMENT_PX = 320     # longest edge of an overlay fragment's photo
 PAPER = (0.93, 0.91, 0.85)  # off-white photocopy paper around a fragment
 WET_GREY = 0.5        # walkways: share of colour drained towards grey
 WET_DARK = 0.8        # walkways: overall darkening, for rain-dark concrete
@@ -185,8 +185,9 @@ def process_block(spec, picks):
         if face.get("wet"):
             rgb = wet(rgb)
         rgb = misregister(rgb, wrap=tile)
-        Image.fromarray((rgb * 255).round().astype(np.uint8)).save(os.path.join(OUT, f"{name}.jpg"), quality=82)
-        print(f"  {name}.jpg  {img.width}x{img.height}{'  (material)' if material else ''}")
+        # WebP: about a third the size of the JPEGs at the same look.
+        Image.fromarray((rgb * 255).round().astype(np.uint8)).save(os.path.join(OUT, f"{name}.webp"), quality=72, method=6)
+        print(f"  {name}.webp  {img.width}x{img.height}{'  (material)' if material else ''}")
 
 
 def tear_profile(n, depth, rng):

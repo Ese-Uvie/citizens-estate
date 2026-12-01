@@ -44,7 +44,7 @@ export function outline(mesh, { doubled = false, angle = 10 } = {}) {
 // A face texture repeated `times` across its face: narrower, more insistent bays.
 function repeatedPhoto(skin, face, times) {
   if (times <= 1) return skinMaterial(skin, face, 1, 1)
-  return ownCopyMaterial(`${skin}-${face}.jpg`, (map) => {
+  return ownCopyMaterial(`${skin}-${face}.webp`, (map) => {
     map.wrapS = THREE.RepeatWrapping
     map.repeat.x = times
   })
@@ -79,13 +79,13 @@ function curl(geo, half) {
 
 // A deck ribbon from x0 to x1 (deck top at y = 0, parapet on the -z edge),
 // curling up wherever it runs past ±half.
-export function ribbon(x0, x1, depth, { half = (x1 - x0) / 2, rail = 0.6, concrete } = {}) {
+export function ribbon(x0, x1, depth, { half = (x1 - x0) / 2, rail = 0.6, concrete, surface = 'surface' } = {}) {
   const length = x1 - x0, mid = (x0 + x1) / 2
   const segs = Math.max(8, Math.round(length * 1.5))
   const bent = (geo) => curl(geo.translate(mid, 0, 0), half)
   const deck = outline(new THREE.Mesh(bent(new THREE.BoxGeometry(length, 0.16, depth, segs, 1, 1).translate(0, -0.08, 0)), concrete), { angle: 20 })
   const top = bent(new THREE.PlaneGeometry(length, depth, segs, 1).rotateX(-Math.PI / 2).translate(0, GAP, 0))
-  deck.add(new THREE.Mesh(top, faceMaterial(null, 'walkways:surface', length, depth)))
+  deck.add(new THREE.Mesh(top, faceMaterial(null, `walkways:${surface}`, length, depth)))
   const railY = rail / 2
   const wall = outline(new THREE.Mesh(bent(new THREE.BoxGeometry(length, rail, 0.08, segs, 1, 1).translate(0, railY, -depth / 2)), concrete), { angle: 20 })
   for (const side of [1, -1]) {
@@ -222,12 +222,14 @@ export function buildTypology(frame, cfg, others) {
         const { depth } = run
         const z = face + (side * depth) / 2
         // Run on past an end only where the deck reaches it unobstructed.
-        let [oL, oR] = overshoot(z - depth / 2, z + depth / 2, y, max)
+        // Low decks overshoot less: curling up near the ground they read as ramps.
+        let [oL, oR] = overshoot(z - depth / 2, z + depth / 2, y, y < 3 ? Math.min(max, 2) : max)
         if (run.x0 > -L / 2) oL = 0
         if (run.x1 < L / 2) oR = 0
         const x0 = Math.max(run.x0, -L / 2) - oL, x1 = Math.min(run.x1, L / 2) + oR
         // Ribbons are built with their parapet on -z; front ones are turned round.
-        const deck = side < 0 ? ribbon(x0, x1, depth, { half: L / 2, concrete }) : ribbon(-x1, -x0, depth, { half: L / 2, concrete })
+        const opts = { half: L / 2, concrete, surface: cfg.walkSurface }
+        const deck = side < 0 ? ribbon(x0, x1, depth, opts) : ribbon(-x1, -x0, depth, opts)
         place(frame, deck, [0, y, z], side < 0 ? 0 : Math.PI, 4)
         decks.push({ y, z, depth, x0, x1, side })
         // Long overshoots get a pylon near each free end, so they don't float.
@@ -287,11 +289,11 @@ function spanLength([x0, z0, x1, z1, y0, y1 = y0]) {
   return Math.hypot(x1 - x0, z1 - z0, y1 - y0)
 }
 
-function bridge(span, concrete) {
+function bridge(span, concrete, surface) {
   const [x0, z0, x1, z1, y0, y1 = y0] = span
   const len = spanLength(span)
   const g = new THREE.Group()
-  g.add(ribbon(-len / 2 - 1.5, len / 2 + 1.5, 1.8, { half: len / 2, rail: 0.9, concrete }))
+  g.add(ribbon(-len / 2 - 1.5, len / 2 + 1.5, 1.8, { half: len / 2, rail: 0.9, concrete, surface }))
   if (y0 === y1) {
     // Pylons roughly every 4 units, none on short hops.
     const n = Math.round(len / 4)
@@ -327,10 +329,10 @@ function stairCore(height, concrete) {
 }
 
 // network: { spans: [...], cores: [[x, z, height], ...], ramps: [...] }
-export function buildWalkways(network, concreteColor) {
+export function buildWalkways(network, concreteColor, surface = 'surface') {
   const concrete = getMaterial(concreteColor || COLORS.concrete)
   const g = new THREE.Group()
-  for (const span of [...network.spans, ...(network.ramps || [])]) g.add(bridge(span, concrete))
+  for (const span of [...network.spans, ...(network.ramps || [])]) g.add(bridge(span, concrete, surface))
   for (const [x, z, h] of network.cores || []) place(g, stairCore(h, concrete), [x, 0, z])
   g.traverse((o) => { if (o.isMesh || o.isLine) o.userData.constructionPhase = 4 })
   return g

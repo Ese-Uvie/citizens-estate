@@ -1,0 +1,90 @@
+{
+  "block": "community-right",
+  "note": "Community estate, right wing essay block; 'end' faces are its long sides (5 x 6 x 14). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "4cab1ffed1",
+      "crop": [
+        0.3,
+        0.02,
+        0.56,
+        0.44
+      ],
+      "size": [
+        5,
+        6
+      ]
+    },
+    {
+      "key": "back",
+      "source": "4cab1ffed1",
+      "crop": [
+        0.3,
+        0.02,
+        0.56,
+        0.44
+      ],
+      "size": [
+        5,
+        6
+      ]
+    },
+    {
+      "key": "end",
+      "source": "9713cebe5a",
+      "crop": [
+        0,
+        0.1,
+        1,
+        0.72
+      ],
+      "size": [
+        14,
+        6
+      ]
+    },
+    {
+      "key": "stair-side",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        3,
+        6
+      ]
+    },
+    {
+      "key": "stair-front",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        1.6,
+        6
+      ]
+    },
+    {
+      "key": "roof",
+      "source": "4cab1ffed1",
+      "sample": [
+        0.33,
+        0.05,
+        0.52,
+        0.38
+      ],
+      "size": [
+        5.8,
+        14.8
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "block": "memory-mid",
+  "note": "Memory estate, middle terrace (16 x 5 x 5). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "faeeb95d8e",
+      "crop": [
+        0,
+        0,
+        1,
+        0.33
+      ],
+      "size": [
+        16,
+        5
+      ]
+    },
+    {
+      "key": "back",
+      "source": "6a5d8bfdae",
+      "crop": [
+        0.2,
+        0.35,
+        0.55,
+        0.45
+      ],
+      "size": [
+        16,
+        5
+      ]
+    },
+    {
+      "key": "end",
+      "source": "f24f10f2ce",
+      "crop": [
+        0,
+        0,
+        0.4,
+        0.5
+      ],
+      "size": [
+        5,
+        5
+      ]
+    },
+    {
+      "key": "deck",
+      "source": "3300d78f52",
+      "crop": [
+        0.1,
+        0.75,
+        0.75,
+        0.95
+      ],
+      "size": [
+        17,
+        1.5
+      ],
+      "tile": true
+    },
+    {
+      "key": "parapet",
+      "source": "371b0bf94f",
+      "crop": [
+        0,
+        0.62,
+        0.3,
+        0.78
+      ],
+      "size": [
+        17,
+        0.5
+      ],
+      "tile": true
+    },
+    {
+      "key": "roof",
+      "source": "4cab1ffed1",
+      "sample": [
+        0.33,
+        0.05,
+        0.52,
+        0.38
+      ],
+      "size": [
+        16.8,
+        5.8
+      ]
+    }
+  ]
+}

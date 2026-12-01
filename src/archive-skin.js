@@ -18,32 +18,44 @@ const SELF_LIGHT = 0.3          // keeps photos legible on faces in shade
 const TILED = new Set(['deck', 'parapet'])
 // Faces covered in a seamless material swatch (grain and colour sampled from
 // a photo, no picture) repeated both ways, one swatch per MATERIAL_UNITS.
-const MATERIALS = new Set(['roof'])
+const MATERIALS = new Set(['roof', 'surface'])
 const MATERIAL_UNITS = 3
 
 const loader = new THREE.TextureLoader()
 const textures = new Map()
 const edgeMaterial = new THREE.LineBasicMaterial({ color: EDGE_COLOR })
 
+// One load per file. `whenLoaded` runs now if the image is in, else on load.
+function loadTexture(file) {
+  let entry = textures.get(file)
+  if (!entry) {
+    const waiting = []
+    const base = loader.load(TEXTURE_DIR + file, () => waiting.splice(0).forEach((fn) => fn()))
+    base.colorSpace = THREE.SRGBColorSpace
+    base.anisotropy = 4
+    entry = { base, whenLoaded: (fn) => (base.image?.width ? fn() : waiting.push(fn)) }
+    textures.set(file, entry)
+  }
+  return entry
+}
+
 function skinMaterial(skin, face, faceW, faceH) {
-  const file = `${skin}-${face}.jpg`
-  let texture = textures.get(file)
-  if (!texture) {
-    texture = loader.load(TEXTURE_DIR + file, (t) => {
-      if (!TILED.has(face)) return
-      // Tile across the face at the photo's own proportions, never stretched.
-      const aspect = t.image.width / t.image.height
-      t.repeat.x = faceW / (faceH * aspect)
-      t.needsUpdate = true
-    })
-    texture.colorSpace = THREE.SRGBColorSpace
-    texture.anisotropy = 4
-    if (TILED.has(face)) texture.wrapS = THREE.RepeatWrapping
+  const { base, whenLoaded } = loadTexture(`${skin}-${face}.jpg`)
+  let texture = base
+  // Repeating faces get their own copy (sharing the image) so faces of
+  // different sizes can each set their own repeat.
+  if (TILED.has(face) || MATERIALS.has(face)) {
+    texture = base.clone()
+    texture.wrapS = THREE.RepeatWrapping
     if (MATERIALS.has(face)) {
-      texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+      texture.wrapT = THREE.RepeatWrapping
       texture.repeat.set(faceW / MATERIAL_UNITS, faceH / MATERIAL_UNITS)
     }
-    textures.set(file, texture)
+    whenLoaded(() => {
+      // Tile across the face at the photo's own proportions, never stretched.
+      if (TILED.has(face)) texture.repeat.x = faceW / (faceH * base.image.width / base.image.height)
+      texture.needsUpdate = true
+    })
   }
   return new THREE.MeshLambertMaterial({
     map: texture,
@@ -65,7 +77,7 @@ const FACES = {
 // Pastes photos onto a box mesh. `faces` maps a box face (pz, nz, px, nx,
 // py) to a texture key from the block's spec. Planes are children of the
 // mesh, so they follow it through the construction animation.
-function skinBox(mesh, skin, faces) {
+export function skinBox(mesh, skin, faces) {
   const { width: w, height: h, depth: d } = mesh.geometry.parameters
   const phase = mesh.userData.constructionPhase
   for (const [side, face] of Object.entries(faces)) {
@@ -88,8 +100,10 @@ function skinBox(mesh, skin, faces) {
 // Skins a slab block. `parts` holds the meshes createSlabBlock built; any
 // that a block doesn't have (no walkway on short blocks, say) are skipped.
 export function addArchiveSkin(skin, { body, roof, stair, walk, walkRail }) {
-  // The roof slab hides the top of the body, and a stair tower's inner
-  // face is against the end wall, so neither is skinned.
+  // 'end' covers both ±x faces: the short ends on most blocks, the long sides
+  // on wings that are deeper than they are wide. The roof slab hides the top
+  // of the body, and a stair tower's inner face is against the end wall, so
+  // neither is skinned.
   skinBox(body, skin, { pz: 'front', nz: 'back', px: 'end', nx: 'end' })
   skinBox(roof, skin, { py: 'roof' })
   if (stair) skinBox(stair, skin, { px: 'stair-side', pz: 'stair-front', nz: 'stair-front' })

@@ -1,0 +1,93 @@
+{
+  "block": "community-back",
+  "note": "Community estate, back wall of the U (20 x 5 x 5). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "afe2e9bea2",
+      "crop": [
+        0,
+        0.05,
+        1,
+        0.78
+      ],
+      "size": [
+        20,
+        5
+      ],
+      "tile": true
+    },
+    {
+      "key": "back",
+      "source": "72101c5856",
+      "crop": [
+        0,
+        0.4,
+        0.55,
+        0.62
+      ],
+      "size": [
+        20,
+        5
+      ]
+    },
+    {
+      "key": "end",
+      "source": "f24f10f2ce",
+      "crop": [
+        0,
+        0,
+        0.4,
+        0.5
+      ],
+      "size": [
+        5,
+        5
+      ]
+    },
+    {
+      "key": "deck",
+      "source": "2d32324f05",
+      "crop": [
+        0.3,
+        0.65,
+        0.7,
+        1
+      ],
+      "size": [
+        21,
+        1.5
+      ],
+      "tile": true
+    },
+    {
+      "key": "parapet",
+      "source": "8f1aea2209",
+      "crop": [
+        0,
+        0.72,
+        0.25,
+        0.84
+      ],
+      "size": [
+        21,
+        0.5
+      ],
+      "tile": true
+    },
+    {
+      "key": "roof",
+      "source": "640e0fdfb4",
+      "sample": [
+        0.63,
+        0.765,
+        0.87,
+        0.85
+      ],
+      "size": [
+        20.8,
+        5.8
+      ]
+    }
+  ]
+}

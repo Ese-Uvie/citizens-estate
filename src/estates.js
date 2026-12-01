@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { COLORS, getMaterial } from './palette.js'
-import { addArchiveSkin } from './archive-skin.js'
+import { addArchiveSkin, skinBox } from './archive-skin.js'
 import { createTree } from './trees.js'
 import { outerVerts, innerVerts } from './ground.js'
 import { getZoom } from './camera.js'
@@ -213,6 +213,7 @@ function buildParallelSlabs(center, essayIds, concreteColor) {
     essayId: essayIds[0],
     accentColor: COLORS.terracotta,
     windowRows: 3,
+    skin: 'planning-forward',
   }))
 
   // Long horizontal slab 1
@@ -232,6 +233,7 @@ function buildParallelSlabs(center, essayIds, concreteColor) {
     essayId: essayIds[2],
     accentColor: null,
     windowRows: 4,
+    skin: 'planning-tall',
   }))
 
   // Connecting pathway
@@ -268,6 +270,7 @@ function buildCourtyard(center, essayIds, concreteColor) {
     essayId: essayIds[0],
     accentColor: null,
     windowRows: 2,
+    skin: 'community-back',
   }))
 
   // Left wing
@@ -277,6 +280,7 @@ function buildCourtyard(center, essayIds, concreteColor) {
     essayId: null,
     accentColor: null,
     windowRows: 2,
+    skin: 'community-left',
   }))
 
   // Right wing (essay building, with sage accent)
@@ -286,6 +290,7 @@ function buildCourtyard(center, essayIds, concreteColor) {
     essayId: essayIds[1],
     accentColor: COLORS.sage,
     windowRows: 3,
+    skin: 'community-right',
   }))
 
   // Courtyard ground (lighter concrete)
@@ -312,6 +317,7 @@ function buildLShape(center, essayIds, concreteColor) {
     essayId: essayIds[0],
     accentColor: null,
     windowRows: 2,
+    skin: 'economy-long',
   }))
 
   // Vertical wing (perpendicular, with terracotta)
@@ -321,6 +327,7 @@ function buildLShape(center, essayIds, concreteColor) {
     essayId: essayIds[1],
     accentColor: COLORS.terracotta,
     windowRows: 3,
+    skin: 'economy-wing',
   }))
 
   // Corner junction — small connecting block
@@ -330,6 +337,7 @@ function buildLShape(center, essayIds, concreteColor) {
     essayId: null,
     accentColor: COLORS.concreteDark,
     windowRows: 2,
+    skin: 'economy-corner',
   }))
 
   addPath(g, center.x + 2, center.z + 5, 10, 8)
@@ -353,6 +361,7 @@ function buildTowerCluster(center, essayIds, concreteColor) {
     essayId: essayIds[0],
     accentColor: null,
     windowRows: 6,
+    skin: 'time-tower',
   }))
 
   // Low podium block wrapping the base
@@ -362,6 +371,7 @@ function buildTowerCluster(center, essayIds, concreteColor) {
     essayId: essayIds[1],
     accentColor: COLORS.sage,
     windowRows: 2,
+    skin: 'time-podium',
   }))
 
   // Walkway bridge (raised slab connecting tower to podium)
@@ -370,6 +380,7 @@ function buildTowerCluster(center, essayIds, concreteColor) {
   bridge.position.set(center.x - 2, 4.2, center.z + 2)
   bridge.castShadow = true
   g.add(bridge)
+  skinBox(bridge, 'time-bridge', { py: 'surface', px: 'parapet', nx: 'parapet', pz: 'parapet', nz: 'parapet' })
 
   // Bridge supports
   for (const offset of [-2.5, 2.5]) {
@@ -401,6 +412,7 @@ function buildTerraced(center, essayIds, concreteColor) {
     essayId: essayIds[0],
     accentColor: null,
     windowRows: 3,
+    skin: 'memory-top',
   }))
 
   const midSlab = createSlabBlock({ concreteColor,
@@ -409,6 +421,7 @@ function buildTerraced(center, essayIds, concreteColor) {
     essayId: null,
     accentColor: COLORS.concreteDark,
     windowRows: 2,
+    skin: 'memory-mid',
   })
   midSlab.rotation.y = 0.04  // slight rotation for spatial tension
   g.add(midSlab)
@@ -419,6 +432,7 @@ function buildTerraced(center, essayIds, concreteColor) {
     essayId: essayIds[1],
     accentColor: COLORS.terracotta,
     windowRows: 1,
+    skin: 'memory-low',
   }))
 
   // Connecting stairs between levels (decorative)

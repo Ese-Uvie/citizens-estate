@@ -1,0 +1,90 @@
+{
+  "block": "time-tower",
+  "note": "Time estate, eighteen-unit tower (8 x 18 x 8). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "cd3341af47",
+      "crop": [
+        0.5,
+        0,
+        1,
+        0.6
+      ],
+      "size": [
+        8,
+        18
+      ]
+    },
+    {
+      "key": "back",
+      "source": "a25dd0cfe5",
+      "crop": [
+        0,
+        0,
+        0.27,
+        0.55
+      ],
+      "size": [
+        8,
+        18
+      ]
+    },
+    {
+      "key": "end",
+      "source": "f24f10f2ce",
+      "crop": [
+        0,
+        0,
+        0.4,
+        0.5
+      ],
+      "size": [
+        8,
+        18
+      ]
+    },
+    {
+      "key": "stair-side",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        3,
+        18
+      ]
+    },
+    {
+      "key": "stair-front",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        1.6,
+        18
+      ]
+    },
+    {
+      "key": "roof",
+      "source": "640e0fdfb4",
+      "sample": [
+        0.63,
+        0.765,
+        0.87,
+        0.85
+      ],
+      "size": [
+        8.8,
+        8.8
+      ]
+    }
+  ]
+}

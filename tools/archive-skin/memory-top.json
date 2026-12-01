@@ -1,0 +1,120 @@
+{
+  "block": "memory-top",
+  "note": "Memory estate, upper terrace (18 x 7 x 5). Crops are fractions of the source image: [left, top, right, bottom]; see planning-slab.json for the face conventions.",
+  "faces": [
+    {
+      "key": "front",
+      "source": "371b0bf94f",
+      "crop": [
+        0,
+        0,
+        1,
+        0.55
+      ],
+      "size": [
+        18,
+        7
+      ]
+    },
+    {
+      "key": "back",
+      "source": "80d012e71a",
+      "crop": [
+        0.3,
+        0.4,
+        0.68,
+        0.48
+      ],
+      "size": [
+        18,
+        7
+      ]
+    },
+    {
+      "key": "end",
+      "source": "95adfd6f5e",
+      "crop": [
+        0.67,
+        0,
+        0.79,
+        0.28
+      ],
+      "size": [
+        5,
+        7
+      ]
+    },
+    {
+      "key": "stair-side",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        2.5,
+        7
+      ]
+    },
+    {
+      "key": "stair-front",
+      "source": "f2894f16d4",
+      "crop": [
+        0.05,
+        0,
+        0.3,
+        0.62
+      ],
+      "size": [
+        1.6,
+        7
+      ]
+    },
+    {
+      "key": "deck",
+      "source": "371b0bf94f",
+      "crop": [
+        0.38,
+        0.78,
+        0.62,
+        1
+      ],
+      "size": [
+        19,
+        1.5
+      ],
+      "tile": true
+    },
+    {
+      "key": "parapet",
+      "source": "371b0bf94f",
+      "crop": [
+        0,
+        0.62,
+        0.3,
+        0.78
+      ],
+      "size": [
+        19,
+        0.5
+      ],
+      "tile": true
+    },
+    {
+      "key": "roof",
+      "source": "640e0fdfb4",
+      "sample": [
+        0.63,
+        0.765,
+        0.87,
+        0.85
+      ],
+      "size": [
+        18.8,
+        5.8
+      ]
+    }
+  ]
+}

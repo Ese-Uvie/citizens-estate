@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import OVERLAYS from './archive-overlays.json'
 
 // ── Archive skin ─────────────────────────────────────────
 // Photocopied archive photographs pasted onto a block's faces: the archive
@@ -10,6 +11,7 @@ import * as THREE from 'three'
 // `mesh.material` freely, which only works with one material per mesh.
 
 const TEXTURE_DIR = './textures/archive/'
+const OVERLAY_DIR = TEXTURE_DIR + 'overlays/'
 const SKIN_GAP = 0.015          // how far a photo sits off its face
 const EDGE_COLOR = 0x2A2622     // linework so the form still reads
 const SELF_LIGHT = 0.3          // keeps photos legible on faces in shade
@@ -24,6 +26,9 @@ const MATERIAL_UNITS = 3
 const loader = new THREE.TextureLoader()
 const textures = new Map()
 const edgeMaterial = new THREE.LineBasicMaterial({ color: EDGE_COLOR })
+
+// Each skinned block's body, so overlays can find it once the estates are placed.
+const skinnedBodies = new Map()
 
 // One load per file. `whenLoaded` runs now if the image is in, else on load.
 function loadTexture(file) {
@@ -100,6 +105,7 @@ export function skinBox(mesh, skin, faces) {
 // Skins a slab block. `parts` holds the meshes createSlabBlock built; any
 // that a block doesn't have (no walkway on short blocks, say) are skipped.
 export function addArchiveSkin(skin, { body, roof, stair, walk, walkRail }) {
+  skinnedBodies.set(skin, body)
   // 'end' covers both ±x faces: the short ends on most blocks, the long sides
   // on wings that are deeper than they are wide. The roof slab hides the top
   // of the body, and a stair tower's inner face is against the end wall, so
@@ -109,4 +115,109 @@ export function addArchiveSkin(skin, { body, roof, stair, walk, walkRail }) {
   if (stair) skinBox(stair, skin, { px: 'stair-side', pz: 'stair-front', nz: 'stair-front' })
   if (walk) skinBox(walk, skin, { py: 'deck' })
   if (walkRail) skinBox(walkRail, skin, { pz: 'parapet', nz: 'parapet' })
+}
+
+// ── Overlays ─────────────────────────────────────────────
+// Torn-paper fragments (protest slogans, signs, graffiti characters) pasted
+// over the skin. Placements come from tools/archive-overlays.json via
+// src/archive-overlays.json. The camera always looks from the same corner,
+// so a fragment goes on a wall facing it ('main' is the most square-on,
+// 'side' the other one), and is nudged along the wall, or over to the other
+// wall, until nothing (a neighbouring block, a walkway, a roof overhang, a
+// tree) stands between it and the camera.
+
+const TO_CAMERA = new THREE.Vector3(1, Math.SQRT2, 1).normalize()
+const VIEW = new THREE.Vector3(1, 0, 1).normalize()
+const NORMALS = {
+  pz: new THREE.Vector3(0, 0, 1), nz: new THREE.Vector3(0, 0, -1),
+  px: new THREE.Vector3(1, 0, 0), nx: new THREE.Vector3(-1, 0, 0),
+}
+// Spots tried across (u) and up (v) a wall, nearest the requested one first.
+const TRY_U = [0.15, 0.3, 0.5, 0.7, 0.85]
+const TRY_V = [0.25, 0.5, 0.75]
+
+function visibleWalls(body) {
+  const { width: w, height: h, depth: d } = body.geometry.parameters
+  return Object.keys(NORMALS)
+    .map((side) => {
+      const facing = NORMALS[side].clone().transformDirection(body.matrixWorld).dot(VIEW)
+      const [fw, fh] = FACES[side](w, h, d).size
+      return { side, facing, score: facing * fw * fh }
+    })
+    .filter((wall) => wall.facing > 0.05)
+    .sort((a, b) => b.score - a.score)
+}
+
+function wallFrameFor(body, side) {
+  const { width: w, height: h, depth: d } = body.geometry.parameters
+  const { size, pos, rot } = FACES[side](w, h, d)
+  const frame = new THREE.Object3D()
+  frame.position.set(...pos)
+  frame.rotation.set(...rot)
+  body.add(frame)
+  frame.updateMatrixWorld(true)
+  return { frame, size }
+}
+
+// Called once the estates are rotated into place, with the group to test
+// sight lines against.
+export function addArchiveOverlays(root) {
+  const occluders = []
+  root.traverseVisible((o) => { if (o.isMesh) occluders.push(o) })
+  const ray = new THREE.Raycaster()
+  const point = new THREE.Vector3()
+  const frames = new Map()  // block + side -> { frame, size, placed: [rects] }
+
+  const seen = (frame, x, y) => {
+    ray.set(frame.localToWorld(point.set(x, y, 2 * SKIN_GAP)), TO_CAMERA)
+    return ray.intersectObjects(occluders, false).length === 0
+  }
+
+  for (const o of OVERLAYS) {
+    const body = skinnedBodies.get(o.block)
+    if (!body) continue
+    const walls = visibleWalls(body)
+    if (!walls.length) continue
+    const order = o.face === 'side' && walls[1] ? [walls[1], walls[0]] : walls
+
+    let spot = null
+    for (const wall of order) {
+      const key = o.block + wall.side
+      if (!frames.has(key)) frames.set(key, { ...wallFrameFor(body, wall.side), placed: [] })
+      const f = frames.get(key)
+      const [fw, fh] = f.size
+      const height = Math.min(o.width / o.aspect, fh * 0.8)
+      const width = Math.min(height * o.aspect, fw * 0.9)
+      const fragH = width / o.aspect
+      const clampX = (u) => THREE.MathUtils.clamp((u - 0.5) * fw, -(fw - width) / 2, (fw - width) / 2)
+      const clampY = (v) => THREE.MathUtils.clamp((v - 0.5) * fh, -(fh - fragH) / 2, (fh - fragH) / 2)
+      const tries = [[o.u, o.v], ...TRY_U.flatMap((u) => TRY_V.map((v) => [u, v]))]
+        .sort((a, b) => Math.hypot(a[0] - o.u, a[1] - o.v) - Math.hypot(b[0] - o.u, b[1] - o.v))
+      for (const [u, v] of tries) {
+        const x = clampX(u), y = clampY(v)
+        const rect = [x - width / 2, y - fragH / 2, x + width / 2, y + fragH / 2]
+        if (f.placed.some((r) => rect[0] < r[2] && rect[2] > r[0] && rect[1] < r[3] && rect[3] > r[1])) continue
+        const corners = [[0, 0], [-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]
+        if (corners.every(([cx, cy]) => seen(f.frame, x + cx * width, y + cy * fragH))) {
+          spot = { f, x, y, width, fragH, rect }
+          break
+        }
+      }
+      if (spot) break
+    }
+    if (!spot) continue  // nowhere on this block can the camera see it
+
+    const map = loadTexture('overlays/' + o.id + '.webp').base
+    const fragment = new THREE.Mesh(
+      new THREE.PlaneGeometry(spot.width, spot.fragH),
+      new THREE.MeshLambertMaterial({
+        map, alphaTest: 0.5, emissive: 0xFFFFFF, emissiveMap: map, emissiveIntensity: SELF_LIGHT,
+      }),
+    )
+    fragment.position.set(spot.x, spot.y, SKIN_GAP)
+    fragment.rotation.z = o.tilt
+    fragment.userData = { ...body.userData, archiveOverlay: o.id }
+    spot.f.frame.add(fragment)
+    spot.f.placed.push(spot.rect)
+  }
 }

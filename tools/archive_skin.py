@@ -10,6 +10,11 @@ size in scene units. Run from the repo root:
 Writes public/textures/archive/<block>-<face>.jpg and regenerates
 sources/credits.md. sources/originals is only ever read.
 
+Overlays: tools/archive-overlays.json lists torn-paper fragments to paste
+over the skin (protest slogans, signs, graffiti characters). Each becomes a
+transparent WebP in public/textures/archive/overlays/, and their placements
+are written to src/archive-overlays.json for the site to read.
+
 A face can instead be a "material": a seamless swatch built from a small
 sample of the photo (pebbledash, gravel, tarmac), so it carries the photo's
 grain and colour without any recognisable picture. Roofs use this.
@@ -31,6 +36,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPECS = os.path.join(ROOT, "tools", "archive-skin")
 OUT = os.path.join(ROOT, "public", "textures", "archive")
+OVERLAY_SPEC = os.path.join(ROOT, "tools", "archive-overlays.json")
+OVERLAY_OUT = os.path.join(OUT, "overlays")
+OVERLAY_MANIFEST = os.path.join(ROOT, "src", "archive-overlays.json")
 PICKS = os.path.join(ROOT, "sources", "picks.json")
 CREDITS = os.path.join(ROOT, "sources", "credits.md")
 
@@ -42,6 +50,9 @@ GRAIN = 0.07          # toner grain strength, 0-1
 MISREG_PER_PX = 1 / 350  # channel offset as a fraction of texture width
 SWATCH_PX = 512       # material swatches are square tiles this size
 PATCH_PX = 40         # pieces of the sample a swatch is built from
+FRAGMENT_PX = 384     # longest edge of an overlay fragment's photo
+PAPER = (0.93, 0.91, 0.85)  # off-white photocopy paper around a fragment
+MAX_TILT = 7          # degrees a fragment can be pasted off-square
 FEATHER_PX = 8        # soft overlap between pieces
 
 
@@ -167,6 +178,58 @@ def process_block(spec, picks):
         print(f"  {name}.jpg  {img.width}x{img.height}{'  (material)' if material else ''}")
 
 
+def tear_profile(n, depth, rng):
+    # A ragged edge: a few random waves for the large tears plus jitter for
+    # the paper fibres, scaled to 0..depth pixels.
+    t = np.linspace(0, 1, n)
+    p = sum(rng.uniform(0.3, 1) * np.sin(2 * np.pi * (k * t + rng.random())) / k for k in range(1, 9))
+    p = p + rng.normal(0, 0.25, n)
+    return depth * (p - p.min()) / (np.ptp(p) + 1e-6)
+
+
+def torn_fragment(img, crop, rng):
+    # The photo, photocopied, on a paper margin with torn edges. Returns RGBA.
+    w, h = img.size
+    img = img.crop((round(crop[0] * w), round(crop[1] * h), round(crop[2] * w), round(crop[3] * h)))
+    img.thumbnail((FRAGMENT_PX, FRAGMENT_PX), Image.LANCZOS)
+    photo = misregister(photocopy(np.asarray(img, dtype=np.float32) / 255, rng), wrap=False)
+    ph, pw, _ = photo.shape
+    m = max(6, round(0.06 * min(ph, pw)))
+    H, W = ph + 2 * m, pw + 2 * m
+    paper = np.empty((H, W, 3), np.float32)
+    paper[:] = PAPER
+    paper += rng.normal(0, 0.02, (H, W, 1))
+    paper[m:m + ph, m:m + pw] = photo
+
+    # How far each side's tear bites into the margin, along that side.
+    left, right = tear_profile(H, 0.85 * m, rng), tear_profile(H, 0.85 * m, rng)
+    top, bottom = tear_profile(W, 0.85 * m, rng), tear_profile(W, 0.85 * m, rng)
+    yy, xx = np.mgrid[0:H, 0:W]
+    inside = np.minimum.reduce([xx - left[yy], (W - 1 - right[yy]) - xx, yy - top[xx], (H - 1 - bottom[xx]) - yy])
+    # Torn paper shows a thin white fibre line along the tear.
+    paper[(inside >= 0) & (inside < 2)] = 0.98
+    alpha = (inside >= 0).astype(np.float32)
+    rgba = np.dstack([np.clip(paper, 0, 1), alpha])
+    return Image.fromarray((rgba * 255).round().astype(np.uint8))
+
+
+def process_overlays(picks):
+    spec = json.load(open(OVERLAY_SPEC))
+    os.makedirs(OVERLAY_OUT, exist_ok=True)
+    placed = []
+    for frag in spec["fragments"]:
+        rng = seeded_rng("overlay-" + frag["id"])
+        img = Image.open(os.path.join(ROOT, "sources", picks[frag["source"]]["file"])).convert("RGB")
+        out = torn_fragment(img, frag["crop"], rng)
+        out.save(os.path.join(OVERLAY_OUT, f"{frag['id']}.webp"), quality=82)
+        placed.append({k: frag[k] for k in ("id", "block", "face", "u", "v", "width")} |
+                      {"aspect": round(out.width / out.height, 4),
+                       "tilt": round(float(np.radians(rng.uniform(-MAX_TILT, MAX_TILT))), 4)})
+        print(f"  overlays/{frag['id']}.webp  {out.width}x{out.height}")
+    json.dump(placed, open(OVERLAY_MANIFEST, "w"), indent=1)
+    return spec["fragments"]
+
+
 def creator_name(raw):
     # Commons "Artist" fields carry extra labels ("Photographer: X :Uploader: Y").
     name = re.sub(r"\s*:?\s*Uploader:.*$", "", raw)
@@ -174,17 +237,19 @@ def creator_name(raw):
     return re.sub(r"\s*\(\s*talk\s*\)", "", name).strip(" ,;") or "Unknown"
 
 
-def write_credits(specs, picks):
+def write_credits(specs, fragments, picks):
     # Built from every spec, so processing one block never drops another's credits.
     where = {}
     for spec in specs:
         for face in spec["faces"]:
             where.setdefault(face["source"], []).append(f"{spec['block']}/{face['key']}")
+    for frag in fragments:
+        where.setdefault(frag["source"], []).append(f"overlay {frag['id']} on {frag['block']}")
     lines = [
         "# Archive photo credits", "",
         "Photographs used as building textures. Each was cropped, resized and given a",
         "photocopied treatment (contrast, toner grain, colour misregistration) by",
-        "`tools/archive_skin.py`. Adapted versions of share-alike (SA) images are shared",
+        "`tools/archive_skin.py`; overlays are also cut out as torn-paper fragments. Adapted versions of share-alike (SA) images are shared",
         "under the same licence; NC images are for non-commercial use only.", ""]
     for source, faces in where.items():
         p = picks[source]
@@ -202,5 +267,10 @@ if __name__ == "__main__":
         if not wanted or spec["block"] in wanted:
             print(spec["block"])
             process_block(spec, picks)
-    write_credits(specs, picks)
+    if not wanted or "overlays" in wanted:
+        print("overlays")
+        fragments = process_overlays(picks)
+    else:
+        fragments = json.load(open(OVERLAY_SPEC))["fragments"]
+    write_credits(specs, fragments, picks)
     print(f"credits: {os.path.relpath(CREDITS, ROOT)}")

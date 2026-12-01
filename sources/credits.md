@@ -2,7 +2,7 @@
 
 Photographs used as building textures. Each was cropped, resized and given a
 photocopied treatment (contrast, toner grain, colour misregistration) by
-`tools/archive_skin.py`. Adapted versions of share-alike (SA) images are shared
+`tools/archive_skin.py`; overlays are also cut out as torn-paper fragments. Adapted versions of share-alike (SA) images are shared
 under the same licence; NC images are for non-commercial use only.
 
 - **Happy Birthday graffiti, Heygate Estate, Elephant & Castle** by duncan, CC BY-NC 2.0, <https://www.flickr.com/photos/34427470616@N01/14004446097>  
@@ -69,3 +69,47 @@ under the same licence; NC images are for non-commercial use only.
   Used on: time-podium/end
 - **Chiltern House, Portland Street SE17 Aylesbury Estate** by sludgegulper, CC BY-SA 2.0, <https://commons.wikimedia.org/wiki/File:Chiltern_House,_Portland_Street_SE17_Aylesbury_Estate.jpg>  
   Used on: time-tower/front
+- **Protest signs against the demolition of the Aylesbury Estate, March 2015 07** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_07.jpg>  
+  Used on: overlay its-not-too-late on time-podium
+- **Heygate Estate demolition (3) - geograph.org.uk - 4214286** by Stephen Craven, CC BY-SA 2.0, <https://commons.wikimedia.org/wiki/File:Heygate_Estate_demolition_(3)_-_geograph.org.uk_-_4214286.jpg>  
+  Used on: overlay danger-site on planning-forward
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624427402>  
+  Used on: overlay purple-figure on planning-forward
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8623315825>  
+  Used on: overlay hand-drawing-houses on planning-slab
+- **Tower Blocks UK: Southwark London Aylesbury Development Area and Stage 3, R. White's Site Extension, l40-10.jpg** by Miles Glendinning, CC BY 4.0, <https://commons.wikimedia.org/wiki/File:Tower_Block_UK_photo_l40-10.jpg>  
+  Used on: overlay this-is-a-walkway on planning-slab
+- **Protest signs against the demolition of the Aylesbury Estate, March 2015 04** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_04.jpg>  
+  Used on: overlay down-with-fences on community-right, overlay hired-thugs on time-tower
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624419132>  
+  Used on: overlay scarecrow on community-right
+- **Elephant and Castle graffiti, Heygate Estate** by duncan, CC BY-NC 2.0, <https://www.flickr.com/photos/34427470616@N01/12822740565>  
+  Used on: overlay pink-elephant on community-back
+- **Protest signs against the demolition of the Aylesbury Estate, March 2015 05** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_05.jpg>  
+  Used on: overlay live-in-a-cage on community-back
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8623321925>  
+  Used on: overlay happy-spring on community-left
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624422272>  
+  Used on: overlay watching-eye on community-left
+- **graffiti, Heygate Estate, Elephant & Castle** by duncan, CC BY-NC 2.0, <https://www.flickr.com/photos/34427470616@N01/13864738785>  
+  Used on: overlay affordable-housing on economy-long
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8623324499>  
+  Used on: overlay like-bot on economy-long
+- **Protest signs against the demolition of the Aylesbury Estate, March 2015 02** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_02.jpg>  
+  Used on: overlay starve-us-out on economy-wing
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624422548>  
+  Used on: overlay talk-talk on economy-corner
+- **Protest signs against the demolition of the Aylesbury Estate, March 2015 03** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_03.jpg>  
+  Used on: overlay no-demolitions on time-tower
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8623317743>  
+  Used on: overlay left-hanging on time-podium
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8623315039>  
+  Used on: overlay creatures on time-podium
+- **Protest signs against the demolition of the Aylesbury Estate, March 2015 01** by No Swan So Fine, CC BY-SA 4.0, <https://commons.wikimedia.org/wiki/File:Protest_signs_against_the_demolition_of_the_Aylesbury_Estate,_March_2015_01.jpg>  
+  Used on: overlay aylesbury-endures on memory-low, overlay still-occupied on memory-mid
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624423438>  
+  Used on: overlay crocodile on memory-mid
+- **Heygate Estate** by Nicobobinus, CC BY-NC 2.0, <https://www.flickr.com/photos/28911620@N00/127074756>  
+  Used on: overlay phone-box on memory-low
+- **Heygate Estate** by waterboyzoo, CC BY-NC 2.0, <https://www.flickr.com/photos/43703461@N00/8624429268>  
+  Used on: overlay blue-tongues on economy-corner

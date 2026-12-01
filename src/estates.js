@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { COLORS, getMaterial } from './palette.js'
-import { addArchiveSkin, skinBox } from './archive-skin.js'
+import { addArchiveSkin, addArchiveOverlays, skinBox } from './archive-skin.js'
 import { createTree } from './trees.js'
 import { outerVerts, innerVerts } from './ground.js'
 import { getZoom } from './camera.js'
@@ -111,6 +111,10 @@ export function createAllEstates() {
   }
 
   group.userData.getTrees = () => allEstateTrees
+  // Overlays need the estates rotated into place to know which walls face the camera.
+  group.updateMatrixWorld(true)
+  addArchiveOverlays(group)
+
   group.userData.estateGroups = estateGroups
 
   // LOD system — toggle detail visibility based on zoom

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { COLORS, getMaterial } from './palette.js'
+import { addArchiveSkin } from './archive-skin.js'
 import { createTree } from './trees.js'
 import { outerVerts, innerVerts } from './ground.js'
 import { getZoom } from './camera.js'
@@ -221,6 +222,7 @@ function buildParallelSlabs(center, essayIds, concreteColor) {
     essayId: essayIds[1],
     accentColor: null,
     windowRows: 3,
+    skin: 'planning-slab',
   }))
 
   // Long horizontal slab 2 (offset)
@@ -441,8 +443,12 @@ function buildTerraced(center, essayIds, concreteColor) {
 
 // ── Shared building primitives ──────────────────────────
 
-function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, accentColor, windowRows }) {
+function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, accentColor, windowRows, skin }) {
   const building = new THREE.Group()
+  // An archive skin's photos already show windows, panels and lights, so the
+  // painted-on versions of those are left off; the 3D form stays.
+  const painted = !skin
+  const parts = {}
   building.position.set(x, 0, z)
 
   // Main body (uses estate-specific concrete tint)
@@ -453,6 +459,7 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
   body.receiveShadow = true
   body.userData.constructionPhase = 2
   building.add(body)
+  parts.body = body
 
   // Roof slab (overhang)
   const roofGeo = new THREE.BoxGeometry(width + 0.8, 0.35, depth + 0.8)
@@ -461,9 +468,10 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
   roof.castShadow = true
   roof.userData.constructionPhase = 3
   building.add(roof)
+  parts.roof = roof
 
   // ── Window strips ─────────────────────────────────────
-  for (let row = 0; row < windowRows; row++) {
+  for (let row = 0; painted && row < windowRows; row++) {
     const wy = 1.5 + row * (height - 1.5) / windowRows
     const windowGeo = new THREE.BoxGeometry(width - 1.5, 0.5, 0.15)
     const windowMat = getMaterial(COLORS.windowGlass)
@@ -513,12 +521,14 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
     walk.castShadow = true
     walk.userData.constructionPhase = 4
     building.add(walk)
+    parts.walk = walk
     // Walkway railing
     const walkRailGeo = new THREE.BoxGeometry(width + 1, 0.5, 0.06)
     const walkRail = new THREE.Mesh(walkRailGeo, getMaterial(COLORS.concreteDark))
     walkRail.position.set(0, walkwayY + 0.3, -depth / 2 - 1.45)
     walkRail.userData.constructionPhase = 4
     building.add(walkRail)
+    parts.walkRail = walkRail
     // Support columns under walkway
     const colSpacing = Math.max(4, width / 4)
     for (let cx = -width / 2; cx <= width / 2; cx += colSpacing) {
@@ -542,6 +552,7 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
     stair.castShadow = true
     stair.userData.constructionPhase = 4
     building.add(stair)
+    parts.stair = stair
     // Stair tower cap
     const stairCapGeo = new THREE.BoxGeometry(2, 0.25, stairDepth + 0.4)
     const stairCap = new THREE.Mesh(stairCapGeo, getMaterial(COLORS.concreteDark))
@@ -554,7 +565,7 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
   const panelMat = getMaterial(COLORS.concreteDark)
   // Horizontal panel lines on front face
   const panelLineSpacing = Math.max(2, height / 3)
-  for (let py = panelLineSpacing; py < height; py += panelLineSpacing) {
+  for (let py = panelLineSpacing; painted && py < height; py += panelLineSpacing) {
     const lineGeo = new THREE.BoxGeometry(width, 0.04, 0.12)
     const line = new THREE.Mesh(lineGeo, panelMat)
     line.position.set(0, py, depth / 2 + 0.06)
@@ -563,7 +574,7 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
   }
   // Vertical panel joints on front face
   const vjointSpacing = Math.max(3, width / 5)
-  for (let px = -width / 2 + vjointSpacing; px < width / 2; px += vjointSpacing) {
+  for (let px = -width / 2 + vjointSpacing; painted && px < width / 2; px += vjointSpacing) {
     const jointGeo = new THREE.BoxGeometry(0.04, height, 0.12)
     const joint = new THREE.Mesh(jointGeo, panelMat)
     joint.position.set(px, height / 2, depth / 2 + 0.06)
@@ -581,7 +592,7 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
   }
 
   // ── Accent panel ──────────────────────────────────────
-  if (accentColor && accentColor !== COLORS.concreteDark) {
+  if (painted && accentColor && accentColor !== COLORS.concreteDark) {
     const accentGeo = new THREE.BoxGeometry(width * 0.3, height - 0.5, 0.2)
     const accent = new THREE.Mesh(accentGeo, getMaterial(accentColor))
     accent.position.set(width * 0.25, height / 2, depth / 2 + 0.12)
@@ -665,7 +676,9 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
       const lit = new THREE.Mesh(litGeo, litWindowMat)
       lit.position.set(wx, wy, depth / 2 + 0.14)
       lit.userData.constructionPhase = 6
-      building.add(lit)
+      // Still drawn from the RNG when skinned, so the dish and washing line
+      // below come out the same as before.
+      if (painted) building.add(lit)
     }
   }
 
@@ -757,6 +770,8 @@ function createSlabBlock({ concreteColor, width, height, depth, x, z, essayId, a
     building.add(lintelPlane)
     lodMeshes.push(lintelPlane)
   }
+
+  if (skin) addArchiveSkin(skin, parts)
 
   // Mark clickable if it has an essay
   if (essayId) {

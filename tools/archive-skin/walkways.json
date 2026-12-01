@@ -1,0 +1,114 @@
+{
+  "block": "walkways",
+  "note": "Textures for the raised walkway network (decks, bridges, stair cores), shared by the shape studies. Treated 'wet': darker and greyer than the walls, for rain-dark concrete.",
+  "faces": [
+    {
+      "key": "surface",
+      "source": "2d32324f05",
+      "sample": [
+        0.42,
+        0.5,
+        0.6,
+        0.64
+      ],
+      "size": [
+        3,
+        3
+      ],
+      "wet": true
+    },
+    {
+      "key": "parapet",
+      "source": "371b0bf94f",
+      "crop": [
+        0,
+        0.62,
+        0.3,
+        0.78
+      ],
+      "size": [
+        10,
+        0.6
+      ],
+      "tile": true,
+      "wet": true
+    },
+    {
+      "key": "mural",
+      "source": "031a42b986",
+      "crop": [
+        0.05,
+        0.3,
+        0.6,
+        0.55
+      ],
+      "size": [
+        10,
+        0.9
+      ],
+      "tile": true,
+      "wet": true
+    },
+    {
+      "key": "fascia",
+      "source": "031a42b986",
+      "crop": [
+        0,
+        0.6,
+        1,
+        0.68
+      ],
+      "size": [
+        10,
+        0.4
+      ],
+      "tile": true,
+      "wet": true
+    },
+    {
+      "key": "core",
+      "source": "8293c5ecd2",
+      "crop": [
+        0.02,
+        0.02,
+        0.98,
+        0.86
+      ],
+      "size": [
+        2.4,
+        8
+      ],
+      "wet": true
+    },
+    {
+      "key": "core-side",
+      "source": "124967e5c7",
+      "crop": [
+        0.05,
+        0.05,
+        0.95,
+        0.95
+      ],
+      "size": [
+        2.4,
+        8
+      ],
+      "wet": true
+    },
+    {
+      "key": "core-stair",
+      "source": "fe9f4cb6bf",
+      "crop": [
+        0.3,
+        0.15,
+        0.85,
+        0.95
+      ],
+      "size": [
+        2.4,
+        8
+      ],
+      "wet": true
+    }
+  ]
+}

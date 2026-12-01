@@ -2,7 +2,8 @@
 
 For each entry in tools/silhouettes.json: crop the photo (sky included
 above the building), find the sky by flood-filling sky-coloured pixels down
-from the top edge, and trace the skyline into a simplified polygon. Writes
+from the top edge, and trace the skyline into a simplified polygon. An entry can instead give a
+hand-traced "polygon" (0-1, y up) when the outline isn't against sky. Writes
 the photocopied crop to public/textures/archive/studies/<id>.jpg and the
 polygons to src/shape-silhouettes.json (coordinates 0-1, y up).
 
@@ -14,7 +15,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from archive_skin import ROOT, misregister, photocopy, seeded_rng, resize_for_face
+from archive_skin import ROOT, misregister, photocopy, seeded_rng, wet
 
 SPEC = os.path.join(ROOT, "tools", "silhouettes.json")
 OUT = os.path.join(ROOT, "public", "textures", "archive", "studies")
@@ -74,9 +75,15 @@ if __name__ == "__main__":
         img = img.crop((round(c[0] * w), round(c[1] * h), round(c[2] * w), round(c[3] * h)))
         img.thumbnail((1024, 1024), Image.LANCZOS)
         rgb = np.asarray(img, dtype=np.float32) / 255
-        top = simplify(skyline(sky_mask(rgb)), 0.012)
-        polygon = [(0.0, 0.0)] + top + [(1.0, 0.0)]
-        out = misregister(photocopy(rgb, seeded_rng("study-" + s["id"])), wrap=False)
+        if "polygon" in s:
+            # Traced by hand where the sky can't be found automatically (bridges, legs).
+            polygon = [tuple(p) for p in s["polygon"]]
+        else:
+            polygon = [(0.0, 0.0)] + simplify(skyline(sky_mask(rgb)), 0.012) + [(1.0, 0.0)]
+        out = photocopy(rgb, seeded_rng("study-" + s["id"]))
+        if s.get("wet"):
+            out = wet(out)
+        out = misregister(out, wrap=False)
         Image.fromarray((out * 255).round().astype(np.uint8)).save(os.path.join(OUT, s["id"] + ".jpg"), quality=82)
         result[s["id"]] = {"aspect": round(img.width / img.height, 4), "polygon": [[round(x, 4), round(y, 4)] for x, y in polygon]}
         print(f"  studies/{s['id']}.jpg  {img.width}x{img.height}  {len(polygon)} points")

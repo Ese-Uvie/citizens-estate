@@ -17,7 +17,7 @@ const EDGE_COLOR = 0x2A2622     // linework so the form still reads
 const SELF_LIGHT = 0.3          // keeps photos legible on faces in shade
 
 // Faces that repeat along their length instead of being cropped to fit.
-const TILED = new Set(['deck', 'parapet'])
+const TILED = new Set(['deck', 'parapet', 'mural', 'fascia'])
 // Faces covered in a seamless material swatch (grain and colour sampled from
 // a photo, no picture) repeated both ways, one swatch per MATERIAL_UNITS.
 const MATERIALS = new Set(['roof', 'surface'])

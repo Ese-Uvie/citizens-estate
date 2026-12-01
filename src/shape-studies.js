@@ -56,6 +56,12 @@ function repeatedPhoto(face, times) {
   return photoMaterial(map)
 }
 
+// 'front' is one of the pilot's faces; 'walkways:surface' one of the walkway set's.
+function mat(face, w, h) {
+  const [skin, key] = face.includes(':') ? face.split(':') : [SKIN, face]
+  return skinMaterial(skin, key, w, h)
+}
+
 function add(parent, obj, [x, y, z] = [0, 0, 0], [rx, ry, rz] = [0, 0, 0], phase) {
   obj.position.set(x, y, z)
   obj.rotation.set(rx, ry, rz)
@@ -79,8 +85,7 @@ function card(face, fw, fh, { bow = 0.28, t = 0.12 } = {}) {
   const g = new THREE.Group()
   g.add(outline(new THREE.Mesh(bend(new THREE.BoxGeometry(fw, fh, t, 10, 1, 1), fw, bow), BOARD), { doubled: true }))
   if (face) {
-    const print = new THREE.Mesh(bend(new THREE.PlaneGeometry(fw * 0.985, fh * 0.985, 10, 1), fw, bow),
-      skinMaterial(SKIN, face, fw, fh))
+    const print = new THREE.Mesh(bend(new THREE.PlaneGeometry(fw * 0.985, fh * 0.985, 10, 1), fw, bow), mat(face, fw, fh))
     print.position.z = t / 2 + 0.006
     g.add(print)
   }
@@ -108,8 +113,8 @@ function paperMaquette() {
   add(g, card(null, STAIR_W + 0.3, STAIR_D + 0.3, { bow: 0.02 }), [sx, H + t / 2, 0], [-Math.PI / 2, 0, wob(0.03)], 4)
 
   // Walkway: a strip of card on folded struts, parapet glued to its edge.
-  add(g, card('deck', W + 1, 1.5, { bow: 0.04 }), [0, WALK_Y, -D / 2 - 0.8], [-Math.PI / 2, 0, wob(0.01)], 4)
-  add(g, card('parapet', W + 1, 0.55, { bow: 0.03 }), [0, WALK_Y + 0.3, -D / 2 - 1.55], [0, Math.PI, wob(0.006)], 4)
+  add(g, card('walkways:surface', W + 1, 1.5, { bow: 0.04 }), [0, WALK_Y, -D / 2 - 0.8], [-Math.PI / 2, 0, wob(0.01)], 4)
+  add(g, card('walkways:parapet', W + 1, 0.55, { bow: 0.03 }), [0, WALK_Y + 0.3, -D / 2 - 1.55], [0, Math.PI, wob(0.006)], 4)
   for (let x = -W / 2; x <= W / 2 + 0.01; x += W / 4) {
     add(g, card(null, 1.2, WALK_Y, { bow: 0 }), [x + wob(0.1), WALK_Y / 2, -D / 2 - 0.8], [0, Math.PI / 2, wob(0.02)], 4)
   }
@@ -165,7 +170,7 @@ function cutOuts() {
   add(g, core, [0, coreH / 2, 0], [0, 0, 0], 2)
   // Walkway as a plain strip in front of the back flat.
   const deck = outline(new THREE.Mesh(new THREE.BoxGeometry(W + 1, 0.2, 1.5), CONCRETE))
-  const top = new THREE.Mesh(new THREE.PlaneGeometry(W + 1, 1.5), skinMaterial(SKIN, 'deck', W + 1, 1.5))
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(W + 1, 1.5), mat('walkways:surface', W + 1, 1.5))
   top.rotation.x = -Math.PI / 2
   top.position.y = 0.1 + GAP
   deck.add(top)
@@ -231,7 +236,7 @@ function wobbly() {
   const wob = (a) => (r() - 0.5) * 2 * a
   const lean = 0.05
   const fh = H / FLOORS
-  const mat = {
+  const photo = {
     front: skinMaterial(SKIN, 'front', W, H), back: skinMaterial(SKIN, 'back', W, H), end: skinMaterial(SKIN, 'end', D, H),
   }
 
@@ -240,7 +245,7 @@ function wobbly() {
     const band = [0, i / FLOORS, 1, (i + 1) / FLOORS]
     const floor = roughBox(W, fh, D, jitterer(5 + i, 0.3), {
       lean,
-      faces: { pz: [mat.front, band], nz: [mat.back, band], px: [mat.end, band], nx: [mat.end, band] },
+      faces: { pz: [photo.front, band], nz: [photo.back, band], px: [photo.end, band], nx: [photo.end, band] },
     })
     add(g, floor, [lean * fh * i + wob(0.6), fh * i + fh / 2, wob(0.35)], [0, wob(0.03), wob(0.01)], 2)
   }
@@ -253,10 +258,10 @@ function wobbly() {
   }), [W / 2 + 0.9, H / 2, wob(0.1)], [0, wob(0.03), 0], 4)
 
   // Walkway with a sag in it, parapet and columns out of true.
-  add(g, roughBox(W + 1, 0.2, 1.5, jitterer(13, 0.22), { faces: { py: [skinMaterial(SKIN, 'deck', W + 1, 1.5)] } }),
+  add(g, roughBox(W + 1, 0.2, 1.5, jitterer(13, 0.22), { faces: { py: [mat('walkways:surface', W + 1, 1.5)] } }),
     [wob(0.1), WALK_Y - 0.05, -D / 2 - 0.8], [wob(0.02), 0, wob(0.008)], 4)
   add(g, roughBox(W + 1, 0.5, 0.06, jitterer(17, 0.03), {
-    faces: { pz: [skinMaterial(SKIN, 'parapet', W + 1, 0.5)], nz: [skinMaterial(SKIN, 'parapet', W + 1, 0.5)] },
+    faces: { pz: [mat('walkways:parapet', W + 1, 0.5)], nz: [mat('walkways:parapet', W + 1, 0.5)] },
   }), [wob(0.1), WALK_Y + 0.3, -D / 2 - 1.5], [0, wob(0.01), wob(0.01)], 4)
   for (let x = -W / 2; x <= W / 2 + 0.01; x += W / 4) {
     add(g, roughBox(0.3, WALK_Y, 0.3, jitterer(Math.round(x * 10) + 40, 0.05), { lean: wob(0.03) }),
@@ -277,30 +282,32 @@ function wobbly() {
 // ribbons that run past the ends and curl up, the bays repeated harder, the
 // stair towers pushed up above the roof.
 
-const L = 32, D4 = 6, CURL = 0.06
+const L = 28, D4 = 6, CURL = 0.06
 
 // Ribbons run straight along the slab, then curl up beyond its ends.
-function curl(geo) {
+function curl(geo, half) {
   const p = geo.attributes.position
   for (let i = 0; i < p.count; i++) {
-    const over = Math.max(0, Math.abs(p.getX(i)) - L / 2)
+    const over = Math.max(0, Math.abs(p.getX(i)) - half)
     p.setY(i, p.getY(i) + CURL * over * over)
   }
   geo.computeVertexNormals()
   return geo
 }
 
-function ribbon(length, depth) {
-  const deck = outline(new THREE.Mesh(curl(new THREE.BoxGeometry(length, 0.16, depth, 40, 1, 1)), CONCRETE), { angle: 20 })
-  const top = curl(new THREE.PlaneGeometry(length, depth, 40, 1).rotateX(-Math.PI / 2).translate(0, 0.08 + GAP, 0))
-  deck.add(new THREE.Mesh(top, skinMaterial(SKIN, 'deck', length, depth)))
-  const rail = outline(new THREE.Mesh(curl(new THREE.BoxGeometry(length, 0.6, 0.08, 40, 1, 1).translate(0, 0.38, -depth / 2)), CONCRETE), { angle: 20 })
+function ribbon(length, depth, { half = L / 2, rail = 0.6 } = {}) {
+  const bent = (geo) => curl(geo, half)
+  const deck = outline(new THREE.Mesh(bent(new THREE.BoxGeometry(length, 0.16, depth, 40, 1, 1)), CONCRETE), { angle: 20 })
+  const top = bent(new THREE.PlaneGeometry(length, depth, 40, 1).rotateX(-Math.PI / 2).translate(0, 0.08 + GAP, 0))
+  deck.add(new THREE.Mesh(top, mat('walkways:surface', length, depth)))
+  const railY = 0.08 + rail / 2
+  const wall = outline(new THREE.Mesh(bent(new THREE.BoxGeometry(length, rail, 0.08, 40, 1, 1).translate(0, railY, -depth / 2)), CONCRETE), { angle: 20 })
   for (const side of [1, -1]) {
-    const face = new THREE.PlaneGeometry(length, 0.6, 40, 1)
+    const face = new THREE.PlaneGeometry(length, rail, 40, 1)
     if (side < 0) face.rotateY(Math.PI)
-    rail.add(new THREE.Mesh(curl(face.translate(0, 0.38, -depth / 2 + side * (0.04 + GAP))), skinMaterial(SKIN, 'parapet', length, 0.6)))
+    wall.add(new THREE.Mesh(bent(face.translate(0, railY, -depth / 2 + side * (0.04 + GAP))), mat('walkways:parapet', length, rail)))
   }
-  deck.add(rail)
+  deck.add(wall)
   return deck
 }
 
@@ -359,6 +366,230 @@ function exaggerated() {
   return g
 }
 
+// ── Walkways ─────────────────────────────────────────────
+// The raised network: the pilot's deck, a stair core at its west end, and
+// bridges to the decks of its two Planning neighbours, so you could walk a
+// loop from block to block without touching the ground. Coordinates are the
+// Planning estate's own; every existing deck in it sits at y = 4.
+
+const DECK = 4
+const CORE_W = 2.4, CORE_H = 8
+// Spans are [x0, z0, x1, z1, y0, y1] (y defaults to deck level).
+const NETWORK = {
+  core: [-11.5, -8.25],
+  spans: [
+    [-9.5, -8.25, -10.3, -8.25],   // pilot deck → stair core
+    [-11.5, -7.05, -11.5, 3.5],    // stair core → tall slab's deck
+    [-1.5, 4.25, 1.05, 4.25],      // tall slab's deck, out past its stair tower...
+    [0.3, 4.25, 0.3, 7.5],         // ...and across to the forward block's deck
+    [13.8, 7.5, 13.8, -2.5],       // forward block's deck → pilot's stair tower
+    [13.8, -5.5, 13.8, -7.5],      // pilot's stair tower → pilot deck
+  ],
+  ramp: [-12.7, -8.25, -22, -8.25, DECK, 0],   // stair core down to the ground
+}
+// Study 4's longer slab (x -12..16) pushes the core west; its back ribbons run
+// into the core, and the return bridge lands on a front balcony ribbon.
+const NETWORK_4 = {
+  core: [-14.6, -8],
+  spans: [
+    [-14.6, -6.8, -14.6, 3.5],
+    [-1.5, 4.25, 1.05, 4.25],
+    [0.3, 4.25, 0.3, 7.5],
+    [12.5, 7.5, 12.5, 0.8, DECK, (2 * H) / FLOORS],
+  ],
+  ramp: [-15.8, -8, -23, -8, DECK, 0],
+}
+
+const spanLength = ([x0, z0, x1, z1, y0 = DECK, y1 = y0]) => Math.hypot(x1 - x0, z1 - z0, y1 - y0)
+
+// Lays a bridge (built centred along +x, deck top at y = 0) onto a span.
+function placeSpan(obj, [x0, z0, x1, z1, y0 = DECK, y1 = y0]) {
+  const run = Math.hypot(x1 - x0, z1 - z0)
+  obj.position.set((x0 + x1) / 2, (y0 + y1) / 2 + 0.1, (z0 + z1) / 2)
+  obj.rotation.set(0, Math.atan2(-(z1 - z0), x1 - x0), Math.atan2(y1 - y0, run))
+  return obj
+}
+
+// Leg positions along a span: roughly every 4 units, none on short hops.
+function legSpots(len) {
+  const n = Math.round(len / 4)
+  return Array.from({ length: Math.max(0, n - 1) }, (_, i) => -len / 2 + ((i + 1) * len) / n)
+}
+
+// 1 · Card bridge: a deck card, parapet cards glued to its edges, folded struts.
+function cardBridge(len, { legH, seed }) {
+  const g = new THREE.Group()
+  const r = seeded(seed)
+  const wob = (a) => (r() - 0.5) * 2 * a
+  add(g, card('walkways:surface', len - 0.15, 1.5, { bow: 0.05 }), [0, -0.06, wob(0.04)], [-Math.PI / 2, 0, wob(0.01)])
+  for (const side of [1, -1]) {
+    add(g, card('walkways:parapet', len - 0.15, 0.6, { bow: 0.03 }), [0, 0.3, side * 0.78], [wob(0.02), side > 0 ? 0 : Math.PI, wob(0.01)])
+  }
+  if (legH) for (const x of legSpots(len)) add(g, card(null, 1.2, legH - 0.12, { bow: 0 }), [x + wob(0.1), -legH / 2, 0], [0, Math.PI / 2, wob(0.02)])
+  return g
+}
+
+function cardCore() {
+  const g = new THREE.Group()
+  const t = 0.12, half = CORE_W / 2 + t / 2
+  for (const [face, x, z, ry] of [
+    ['walkways:core', half, 0, Math.PI / 2], ['walkways:core', -half, 0, -Math.PI / 2],
+    ['walkways:core-stair', 0, half, 0], ['walkways:core-side', 0, -half, Math.PI],
+  ]) add(g, card(face, CORE_W - 0.15, CORE_H, { bow: 0.04 }), [x, CORE_H / 2, z], [0, ry, 0])
+  add(g, card(null, CORE_W + 0.4, CORE_W + 0.4, { bow: 0.03 }), [0.05, CORE_H + t / 2, -0.04], [-Math.PI / 2, 0, 0.04])
+  return g
+}
+
+// 2 · Cut-out bridge: side flats cut to the outline of a Heygate bridge
+// photographed side-on (legs and all), repeated along the span.
+const BRIDGE = SILHOUETTES.bridge
+const FASCIA_V = 0.386, TOP_V = 0.929      // fascia bottom and parapet top in the photo
+function bridgeY(v, legH) {
+  // The photo's own proportions above the deck; its legs stretched to reach the ground.
+  return v >= FASCIA_V ? -0.45 + ((v - FASCIA_V) * 1.55) / (TOP_V - FASCIA_V) : -0.45 - ((FASCIA_V - v) / FASCIA_V) * (legH - 0.45)
+}
+
+function bridgeFlat(len, legH, t) {
+  const g = new THREE.Group()
+  const modules = Math.max(1, Math.round(len / 6))
+  const mw = len / modules
+  const polygon = legH ? BRIDGE.polygon : BRIDGE.polygon.filter(([, v]) => v >= FASCIA_V)
+  const map = loadTexture('studies/bridge.jpg').base
+  for (let i = 0; i < modules; i++) {
+    const x0 = -len / 2 + i * mw
+    const shape = new THREE.Shape(polygon.map(([u, v]) => new THREE.Vector2(x0 + u * mw, bridgeY(v, legH))))
+    g.add(outline(new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: t, bevelEnabled: false }), CONCRETE), { angle: 20, doubled: true }))
+    const capGeo = new THREE.ShapeGeometry(shape)
+    const uv = capGeo.attributes.uv, pos = capGeo.attributes.position
+    for (let k = 0; k < uv.count; k++) {
+      const y = pos.getY(k)
+      const v = y >= -0.45 ? FASCIA_V + ((y + 0.45) * (TOP_V - FASCIA_V)) / 1.55 : FASCIA_V - ((-0.45 - y) / (legH - 0.45)) * FASCIA_V
+      uv.setXY(k, (pos.getX(k) - x0) / mw, v)
+    }
+    const cap = new THREE.Mesh(capGeo, photoMaterial(map))
+    cap.position.z = t + GAP
+    g.add(cap)
+  }
+  return g
+}
+
+function cutBridge(len, { legH }) {
+  const g = new THREE.Group()
+  const t = 0.2
+  add(g, bridgeFlat(len, legH, t), [0, 0, 0.78 - t])
+  add(g, bridgeFlat(len, legH, t), [0, 0, -0.78 + t], [0, Math.PI, 0])
+  const deck = outline(new THREE.Mesh(new THREE.BoxGeometry(len, 0.2, 1.2), CONCRETE))
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(len, 1.2), mat('walkways:surface', len, 1.2))
+  top.rotation.x = -Math.PI / 2
+  top.position.y = 0.1 + GAP
+  deck.add(top)
+  add(g, deck, [0, -0.1, 0])
+  return g
+}
+
+function cutCore() {
+  // Four flat slabs with the stairwell photos on their faces.
+  const g = new THREE.Group()
+  const t = 0.25
+  for (const [face, x, z, ry] of [
+    ['walkways:core', CORE_W / 2 - t, 0, Math.PI / 2], ['walkways:core', -CORE_W / 2 + t, 0, -Math.PI / 2],
+    ['walkways:core-stair', 0, CORE_W / 2 - t, 0], ['walkways:core-side', 0, -CORE_W / 2 + t, Math.PI],
+  ]) {
+    const slab = new THREE.Group()
+    slab.add(outline(new THREE.Mesh(new THREE.BoxGeometry(CORE_W, CORE_H, t).translate(0, CORE_H / 2, t / 2), CONCRETE), { doubled: true }))
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(CORE_W, CORE_H), mat(face, CORE_W, CORE_H))
+    photo.position.set(0, CORE_H / 2, t + GAP)
+    slab.add(photo)
+    add(g, slab, [x, 0, z], [0, ry, 0])
+  }
+  return g
+}
+
+// 3 · Rough bridge: short planks laid end to end, sagging between the ends
+// and a little out of line, on leaning posts.
+function roughBridge(len, { legH, seed }) {
+  const g = new THREE.Group()
+  const r = seeded(seed)
+  const wob = (a) => (r() - 0.5) * 2 * a
+  const n = Math.max(1, Math.ceil(len / 2.6))
+  const pl = len / n
+  for (let i = 0; i < n; i++) {
+    const x = -len / 2 + pl * (i + 0.5)
+    const sag = -0.35 * Math.sin(Math.PI * ((i + 0.5) / n))
+    add(g, roughBox(pl + 0.06, 0.22, 1.5, jitterer(seed * 10 + i, 0.07), { faces: { py: [mat('walkways:surface', pl, 1.5)] } }),
+      [x, sag - 0.11, wob(0.08)], [wob(0.02), wob(0.025), wob(0.03)])
+    for (const side of [1, -1]) {
+      const para = mat('walkways:parapet', pl, 0.55)
+      add(g, roughBox(pl + 0.04, 0.55, 0.07, jitterer(seed * 10 + 50 + i + side, 0.03), { faces: { pz: [para], nz: [para] } }),
+        [x + wob(0.05), sag + 0.28 + wob(0.05), side * 0.74], [wob(0.03), wob(0.02), wob(0.03)])
+    }
+    if (legH && i % 2 === 1) {
+      add(g, roughBox(0.28, legH + sag - 0.2, 0.28, jitterer(seed * 10 + 90 + i, 0.05), { lean: wob(0.04) }), [x, (sag - 0.2 - legH) / 2, 0])
+    }
+  }
+  return g
+}
+
+function roughCore() {
+  return add(new THREE.Group(), roughBox(CORE_W, CORE_H, CORE_W, jitterer(300, 0.12), {
+    lean: 0.03,
+    faces: {
+      px: [mat('walkways:core', CORE_W, CORE_H)], nx: [mat('walkways:core', CORE_W, CORE_H)],
+      pz: [mat('walkways:core-stair', CORE_W, CORE_H)], nz: [mat('walkways:core-side', CORE_W, CORE_H)],
+    },
+  }), [0, CORE_H / 2, 0], [0, 0.05, 0])
+}
+
+// 4 · Ribbon bridge: a deck ribbon that overshoots its landings and curls,
+// held up on tall thin pylons.
+function ribbonBridge(len, { legH }) {
+  const g = new THREE.Group()
+  add(g, ribbon(len + 3, 1.8, { half: len / 2, rail: 0.9 }), [0, -0.08, 0])
+  if (legH) {
+    for (const x of legSpots(len)) add(g, outline(new THREE.Mesh(new THREE.BoxGeometry(0.18, legH + 1.5, 0.18), CONCRETE)), [x, -legH / 2 + 0.75, 0])
+  }
+  return g
+}
+
+function ribbonCore() {
+  // A tall core with fins, rising past everything else.
+  const g = new THREE.Group()
+  const h = CORE_H + 3
+  const core = outline(new THREE.Mesh(new THREE.BoxGeometry(CORE_W, h, CORE_W), CONCRETE), { doubled: true })
+  for (const [face, pos, ry] of [
+    ['walkways:core', [CORE_W / 2 + GAP, 0, 0], Math.PI / 2], ['walkways:core', [-CORE_W / 2 - GAP, 0, 0], -Math.PI / 2],
+    ['walkways:core-stair', [0, 0, CORE_W / 2 + GAP], 0], ['walkways:core-side', [0, 0, -CORE_W / 2 - GAP], Math.PI],
+  ]) {
+    const photo = new THREE.Mesh(new THREE.PlaneGeometry(CORE_W, h), mat(face, CORE_W, h))
+    photo.position.set(...pos)
+    photo.rotation.y = ry
+    core.add(photo)
+  }
+  add(g, core, [0, h / 2, 0])
+  for (const [x, z] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    add(g, outline(new THREE.Mesh(new THREE.BoxGeometry(0.12, h + 0.6, 0.6), CONCRETE)), [x * (CORE_W / 2 + 0.06), (h + 0.6) / 2, z * 0.6])
+  }
+  return g
+}
+
+const WALKWAY_STYLES = {
+  1: [cardBridge, cardCore], 2: [cutBridge, cutCore], 3: [roughBridge, roughCore], 4: [ribbonBridge, ribbonCore],
+}
+
+function walkways(study) {
+  const [bridge, core] = WALKWAY_STYLES[study]
+  const net = study === 4 ? NETWORK_4 : NETWORK
+  const g = new THREE.Group()
+  const level = (s) => (s[4] ?? DECK) === (s[5] ?? s[4] ?? DECK)
+  net.spans.forEach((span, i) => {
+    g.add(placeSpan(bridge(spanLength(span), { legH: level(span) ? DECK + 0.1 : 0, seed: 100 + i }), span))
+  })
+  g.add(placeSpan(bridge(spanLength(net.ramp), { legH: 0, seed: 200 }), net.ramp))
+  add(g, core(), [net.core[0], 0, net.core[1]])
+  g.traverse((o) => { if (o.isMesh || o.isLine) o.userData.constructionPhase = 4 })
+  return g
+}
+
 // ── Switcher ─────────────────────────────────────────────
 
 const STUDIES = [
@@ -392,10 +623,13 @@ export function initShapeStudies(estates) {
         if (o.isMesh || o.isLine) Object.assign(o.userData, { essayId: pilot.userData.essayId, clickable: true, type: 'canonical' })
       })
       pilot.parent.add(g)
-      built[n] = g
+      // The walkway network lives in the estate's own coordinates.
+      const net = walkways(n)
+      pilot.parent.add(net)
+      built[n] = [g, net]
     }
     pilot.visible = n === 0
-    built.forEach((g, i) => { if (g) g.visible = i === n })
+    built.forEach((parts, i) => { if (parts) parts.forEach((p) => { p.visible = i === n }) })
     select.value = String(n)
   }
 

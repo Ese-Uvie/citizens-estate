@@ -52,6 +52,8 @@ SWATCH_PX = 512       # material swatches are square tiles this size
 PATCH_PX = 40         # pieces of the sample a swatch is built from
 FRAGMENT_PX = 384     # longest edge of an overlay fragment's photo
 PAPER = (0.93, 0.91, 0.85)  # off-white photocopy paper around a fragment
+WET_GREY = 0.5        # walkways: share of colour drained towards grey
+WET_DARK = 0.8        # walkways: overall darkening, for rain-dark concrete
 MAX_TILT = 7          # degrees a fragment can be pasted off-square
 FEATHER_PX = 8        # soft overlap between pieces
 
@@ -114,6 +116,12 @@ def material_swatch(img, sample, rng):
     return Image.fromarray((acc / total * 255).round().astype(np.uint8))
 
 
+def wet(rgb):
+    # Rain-dark concrete for walkways: greyer and darker than the walls.
+    lum = (rgb @ np.array([0.299, 0.587, 0.114]))[..., None]
+    return (lum * WET_GREY + rgb * (1 - WET_GREY)) * WET_DARK
+
+
 def photocopy(rgb, rng):
     lum = rgb @ np.array([0.299, 0.587, 0.114])
     lo, hi = np.percentile(lum, [BLACK_PCT, WHITE_PCT])
@@ -173,7 +181,10 @@ def process_block(spec, picks):
         else:
             img = resize_for_face(crop_to_face(img, face["crop"], face["size"], tile), face["size"], tile)
         rgb = np.asarray(img, dtype=np.float32) / 255
-        rgb = misregister(photocopy(rgb, rng), wrap=tile)
+        rgb = photocopy(rgb, rng)
+        if face.get("wet"):
+            rgb = wet(rgb)
+        rgb = misregister(rgb, wrap=tile)
         Image.fromarray((rgb * 255).round().astype(np.uint8)).save(os.path.join(OUT, f"{name}.jpg"), quality=82)
         print(f"  {name}.jpg  {img.width}x{img.height}{'  (material)' if material else ''}")
 

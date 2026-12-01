@@ -16,8 +16,8 @@ const FOLIAGE = {
 }
 
 const GRASS_COLORS = {
-  summer: new THREE.Color(0x7C8C5C),
-  autumn: new THREE.Color(0xA08840),
+  summer: new THREE.Color(0x7A8664),
+  autumn: new THREE.Color(0x9A8648),
   winter: new THREE.Color(0x888878),
   spring: new THREE.Color(0x8CAE6C),
 }
@@ -30,10 +30,10 @@ const CANOPY_SCALE = {
 }
 
 const GROUND_COLORS = {
-  summer: new THREE.Color(0xCEC8A8),
-  autumn: new THREE.Color(0xCCB890),
-  winter: new THREE.Color(0xC4C0AE),
-  spring: new THREE.Color(0xCECAA8),
+  summer: new THREE.Color(0xC9C5B0),
+  autumn: new THREE.Color(0xC8B896),
+  winter: new THREE.Color(0xBFBDB0),
+  spring: new THREE.Color(0xC9C6AE),
 }
 
 // ── SeasonSystem ──────────────────────────────────────────

@@ -35,10 +35,10 @@ export const COLORS = {
   placeholderEdge:0x9A8E78,
 
   // ── Trees ──────────────────────────────────────────────
-  treeSummer:     0x628040,  // richer green
+  treeSummer:     0x5D7048,  // print green: muted so it sits with the photos
   treeAutumn:     0xC47830,  // deeper amber — reads through golden light
   treeWinter:     0x786858,  // slightly warmer bare branch
-  treeSpring:     0xE8A0B8,  // richer blossom
+  treeSpring:     0xD6A2B0,  // blossom, a little chalky like a print
   treeTrunk:      0x6A5848,  // slightly lighter — less likely to go black under ACESFilmic
 
   // ── Lighting (initial values — overridden each frame by SEASON_LIGHTING) ──

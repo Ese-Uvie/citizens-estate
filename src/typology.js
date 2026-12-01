@@ -22,7 +22,7 @@ const GAP = 0.015
 const CURL = 0.06                   // how hard ribbons curl up past the ends
 const OVERSHOOT_BACK = 5, OVERSHOOT_FRONT = 2
 const BACK_DECK = 2, FRONT_DECK = 1, MIN_DECK = 0.8   // deck depths
-const FIN_STEP = 1.6, FIN_DEPTH = 0.8
+const FIN_STEP = 3.2, FIN_DEPTH = 0.5     // every other bay, so the photos show between
 const STAIR_W = 1.6, STAIR_D = 3, TOWER_RISE = 2.5
 const ROOF_OVERHANG = 0.75
 
@@ -186,7 +186,6 @@ export function buildTypology(frame, cfg, others) {
     body.add(plane)
   }
   place(frame, body, [0, H / 2, 0], 0, 2)
-  registerSkinnedBody(skin, body, { floors: windowRows })
 
   // Roof slab with a sampled material, not a picture.
   const roof = outline(new THREE.Mesh(new THREE.BoxGeometry(L + 2 * ROOF_OVERHANG, 0.4, D + 2 * ROOF_OVERHANG), concrete))
@@ -213,7 +212,11 @@ export function buildTypology(frame, cfg, others) {
   if (cfg.decks !== false) {
     const frontFace = D / 2 + (fins ? FIN_DEPTH : 0)
     for (const y of levels) {
-      for (const [side, face, want, max] of [[-1, -D / 2, BACK_DECK, OVERSHOOT_BACK], [1, frontFace, FRONT_DECK, OVERSHOOT_FRONT]]) {
+      // Access decks run along the back at every floor. The front gets one
+      // low balcony ribbon only, and above it the wall is left as a photo wall.
+      const sides = [[-1, -D / 2, BACK_DECK, OVERSHOOT_BACK]]
+      if (y === levels[0]) sides.push([1, frontFace, FRONT_DECK, OVERSHOOT_FRONT])
+      for (const [side, face, want, max] of sides) {
         const run = deckRun(face, side, want, y)
         if (!run) continue
         const { depth } = run
@@ -226,7 +229,14 @@ export function buildTypology(frame, cfg, others) {
         // Ribbons are built with their parapet on -z; front ones are turned round.
         const deck = side < 0 ? ribbon(x0, x1, depth, { half: L / 2, concrete }) : ribbon(-x1, -x0, depth, { half: L / 2, concrete })
         place(frame, deck, [0, y, z], side < 0 ? 0 : Math.PI, 4)
-        decks.push({ y, z, depth, x0, x1 })
+        decks.push({ y, z, depth, x0, x1, side })
+        // Long overshoots get a pylon near each free end, so they don't float.
+        for (const [over, end] of [[oL, -1], [oR, 1]]) {
+          if (over < 2) continue
+          const px = end * (L / 2 + over * 0.55)
+          const lift = CURL * (over * 0.55) ** 2
+          place(frame, outline(new THREE.Mesh(new THREE.BoxGeometry(0.16, y + lift, 0.16), concrete)), [px, (y + lift) / 2, z], 0, 4)
+        }
       }
     }
   }
@@ -253,6 +263,15 @@ export function buildTypology(frame, cfg, others) {
       towers.push(cx)
     }
   }
+
+  // Each deck's outer parapet, for overlay banners to hang from: the straight
+  // run along the block, in the body's own coordinates.
+  const parapets = decks.map((d) => ({
+    x0: Math.max(d.x0, -L / 2), x1: Math.min(d.x1, L / 2),
+    top: d.y + 0.6 - H / 2, bottom: Math.max(0.2, d.y - 1.6) - H / 2,
+    z: d.z + d.side * d.depth / 2, side: d.side,
+  })).filter((p) => p.x1 - p.x0 > 3)
+  registerSkinnedBody(skin, body, { floors: windowRows, parapets })
 
   return { along, length: L, depth: D, rotation, fins, decks, towers }
 }

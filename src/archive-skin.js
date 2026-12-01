@@ -33,8 +33,10 @@ const skinnedBodies = new Map()
 
 // Blocks built elsewhere (src/typology.js) register their bodies here too.
 // `floors` lets overlays sit between the decks on each storey.
-export function registerSkinnedBody(skin, body, { floors } = {}) {
+// `parapets` are deck parapets overlays can hang from as banners.
+export function registerSkinnedBody(skin, body, { floors, parapets = [] } = {}) {
   body.userData.floors = floors
+  body.userData.parapets = parapets
   skinnedBodies.set(skin, body)
 }
 
@@ -157,44 +159,45 @@ export function addArchiveSkin(skin, { body, roof, stair, walk, walkRail }) {
 
 // ── Overlays ─────────────────────────────────────────────
 // Torn-paper fragments (protest slogans, signs, graffiti characters) pasted
-// over the skin. Placements come from tools/archive-overlays.json via
-// src/archive-overlays.json. The camera always looks from the same corner,
-// so a fragment goes on a wall facing it ('main' is the most square-on,
-// 'side' the other one), and is nudged along the wall, or over to the other
-// wall, until nothing (a neighbouring block, a walkway, a roof overhang, a
-// tree) stands between it and the camera.
+// onto the blocks. Placements come from tools/archive-overlays.json via
+// src/archive-overlays.json. A fragment goes first where a real one would:
+// hung as a banner from a deck parapet (the outermost surface on these
+// blocks, so it can be read), and otherwise pasted on a wall between the
+// decks. Either way it must be visible from the overview: the centre and at
+// least two corners have a clear line to the camera.
 
-const TO_CAMERA = new THREE.Vector3(1, Math.SQRT2, 1).normalize()
+// Direction to the overview camera (azimuth 45°, elevation 38°; see camera.js).
+const OVERVIEW_EL = 38 * Math.PI / 180
+const TO_CAMERA = new THREE.Vector3(Math.cos(OVERVIEW_EL) * Math.SQRT1_2, Math.sin(OVERVIEW_EL), Math.cos(OVERVIEW_EL) * Math.SQRT1_2)
 const VIEW = new THREE.Vector3(1, 0, 1).normalize()
 const NORMALS = {
   pz: new THREE.Vector3(0, 0, 1), nz: new THREE.Vector3(0, 0, -1),
   px: new THREE.Vector3(1, 0, 0), nx: new THREE.Vector3(-1, 0, 0),
 }
-// Spots tried across (u) and up (v) a wall, nearest the requested one first.
+// Spots tried across (u) and up (v) a surface.
 const TRY_U = [0.15, 0.3, 0.5, 0.7, 0.85]
 const TRY_V = [0.25, 0.5, 0.75]
+const BANNER_GAP = 0.08          // banners hang just clear of the parapet face
 
-function visibleWalls(body) {
+// Every surface of a block a fragment could go on, banners first.
+function surfaces(body) {
   const { width: w, height: h, depth: d } = body.geometry.parameters
-  return Object.keys(NORMALS)
-    .map((side) => {
-      const facing = NORMALS[side].clone().transformDirection(body.matrixWorld).dot(VIEW)
-      const [fw, fh] = FACES[side](w, h, d).size
-      return { side, facing, score: facing * fw * fh }
-    })
-    .filter((wall) => wall.facing > 0.05)
-    .sort((a, b) => b.score - a.score)
-}
-
-function wallFrameFor(body, side) {
-  const { width: w, height: h, depth: d } = body.geometry.parameters
-  const { size, pos, rot } = FACES[side](w, h, d)
-  const frame = new THREE.Object3D()
-  frame.position.set(...pos)
-  frame.rotation.set(...rot)
-  body.add(frame)
-  frame.updateMatrixWorld(true)
-  return { frame, size }
+  const facing = (n) => n.clone().transformDirection(body.matrixWorld).dot(VIEW)
+  const out = []
+  for (const [i, p] of (body.userData.parapets || []).entries()) {
+    const f = facing(new THREE.Vector3(0, 0, p.side))
+    if (f <= 0.05) continue
+    out.push({ key: 'parapet' + i, banner: true, facing: f, size: [p.x1 - p.x0, p.top - p.bottom],
+      pos: [(p.x0 + p.x1) / 2, (p.top + p.bottom) / 2, p.z + p.side * BANNER_GAP], rot: [0, p.side < 0 ? Math.PI : 0, 0] })
+  }
+  for (const side of Object.keys(NORMALS)) {
+    const f = facing(NORMALS[side])
+    if (f <= 0.05) continue
+    const { size, pos, rot } = FACES[side](w, h, d)
+    out.push({ key: side, banner: false, facing: f, size, pos, rot })
+  }
+  // Banners first, then walls; within each, the most square-on first.
+  return out.sort((a, b) => (b.banner - a.banner) || (b.facing - a.facing))
 }
 
 // Called once the estates are rotated into place, with the group to test
@@ -213,7 +216,7 @@ export function addArchiveOverlays(root) {
   })
   const ray = new THREE.Raycaster()
   const point = new THREE.Vector3()
-  const frames = new Map()  // block + side -> { frame, size, placed: [rects] }
+  const frames = new Map()  // block + surface -> { frame, placed: [rects] }
 
   const seen = (frame, x, y) => {
     ray.set(frame.localToWorld(point.set(x, y, 2 * SKIN_GAP)), TO_CAMERA)
@@ -223,36 +226,45 @@ export function addArchiveOverlays(root) {
   for (const o of OVERLAYS) {
     const body = skinnedBodies.get(o.block)
     if (!body) continue
-    const walls = visibleWalls(body)
-    if (!walls.length) continue
-    const order = o.face === 'side' && walls[1] ? [walls[1], walls[0]] : walls
 
     let spot = null
-    for (const wall of order) {
-      const key = o.block + wall.side
-      if (!frames.has(key)) frames.set(key, { ...wallFrameFor(body, wall.side), placed: [] })
+    for (const surface of surfaces(body)) {
+      const key = o.block + surface.key
+      if (!frames.has(key)) {
+        const frame = new THREE.Object3D()
+        frame.position.set(...surface.pos)
+        frame.rotation.set(...surface.rot)
+        body.add(frame)
+        frame.updateMatrixWorld(true)
+        frames.set(key, { frame, placed: [] })
+      }
       const f = frames.get(key)
-      const [fw, fh] = f.size
-      // On a block with decks at every floor, a fragment fits within a storey
-      // and is tried at mid-storey heights, between the decks.
-      const floors = body.userData.floors
-      const storey = floors > 1 ? fh / floors : fh
-      const height = Math.min(o.width / o.aspect, floors > 1 ? storey * 0.65 : fh * 0.8)
-      const tryV = floors > 1 ? Array.from({ length: floors }, (_, k) => (k + 0.5) / floors) : TRY_V
+      const [fw, fh] = surface.size
+      let height, tryV
+      if (surface.banner) {
+        // Hung from the parapet top: as tall as the drop allows.
+        height = Math.min(o.width / o.aspect, fh)
+        tryV = [1]
+      } else {
+        // On a wall with decks at every floor, within a storey, between decks.
+        const floors = body.userData.floors
+        const storey = floors > 1 ? fh / floors : fh
+        height = Math.min(o.width / o.aspect, floors > 1 ? storey * 0.65 : fh * 0.8)
+        tryV = floors > 1 ? Array.from({ length: floors }, (_, k) => (k + 0.5) / floors) : TRY_V
+      }
       const width = Math.min(height * o.aspect, fw * 0.9)
       const fragH = width / o.aspect
       const clampX = (u) => THREE.MathUtils.clamp((u - 0.5) * fw, -(fw - width) / 2, (fw - width) / 2)
       const clampY = (v) => THREE.MathUtils.clamp((v - 0.5) * fh, -(fh - fragH) / 2, (fh - fragH) / 2)
-      const tries = [[o.u, o.v], ...TRY_U.flatMap((u) => tryV.map((v) => [u, v]))]
+      const tries = [[o.u, tryV[0]], ...TRY_U.flatMap((u) => tryV.map((v) => [u, v]))]
         .sort((a, b) => Math.hypot(a[0] - o.u, a[1] - o.v) - Math.hypot(b[0] - o.u, b[1] - o.v))
       for (const [u, v] of tries) {
         const x = clampX(u), y = clampY(v)
-        const rect = [x - width / 2, y - fragH / 2, x + width / 2, y + fragH / 2]
+        const rect = [x - width / 2 - 0.3, y - fragH / 2, x + width / 2 + 0.3, y + fragH / 2]
         if (f.placed.some((r) => rect[0] < r[2] && rect[2] > r[0] && rect[1] < r[3] && rect[3] > r[1])) continue
-        // Visible enough: the centre and at least two of the four corners.
         const corners = [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]
         if (seen(f.frame, x, y) && corners.filter(([cx, cy]) => seen(f.frame, x + cx * width, y + cy * fragH)).length >= 2) {
-          spot = { f, x, y, width, fragH, rect }
+          spot = { f, x, y, width, fragH, rect, banner: surface.banner }
           break
         }
       }
@@ -263,10 +275,11 @@ export function addArchiveOverlays(root) {
     const map = loadTexture('overlays/' + o.id + '.webp').base
     const fragment = new THREE.Mesh(
       new THREE.PlaneGeometry(spot.width, spot.fragH),
-      track(new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, emissive: 0xFFFFFF, emissiveMap: map })),
+      track(new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, emissive: 0xFFFFFF, emissiveMap: map, side: THREE.DoubleSide })),
     )
     fragment.position.set(spot.x, spot.y, SKIN_GAP)
-    fragment.rotation.z = o.tilt
+    // Banners hang nearly straight; pasted fragments sit at their own angle.
+    fragment.rotation.z = spot.banner ? o.tilt * 0.35 : o.tilt
     fragment.userData = { ...body.userData, archiveOverlay: o.id }
     spot.f.frame.add(fragment)
     spot.f.placed.push(spot.rect)

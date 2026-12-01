@@ -28,6 +28,8 @@ const desktop = [
   { name: 'along-community-bridge', run: "cam.frameEstate('Community'); cam.walkway('along', 3)" },
   { name: 'across-time', run: "cam.frameEstate('Time'); cam.walkway('across', 0)" },
   { name: 'winter', run: 'cam.overview()', season: WINTER },
+  { name: 'banners-economy', run: "cam.frameEstate('Economy'); cam.zoomBy(0.55)" },
+  { name: 'banners-memory', run: "cam.frameEstate('Memory'); cam.zoomBy(0.55)" },
   { name: 'essay-time', run: "app._activateEssay('time-001')", wait: 6000 },
   { name: 'essay-planning', run: "app._activateEssay('planning-003')", wait: 6000 },
 ]
@@ -67,6 +69,8 @@ async function session(size, shots) {
   await send('Page.navigate', { url })
   for (let i = 0; i < 60; i++) { await sleep(500); if (await run('return !!app && app._camera')) break }
   await sleep(4500)   // arrival animation
+  const placed = await run(`const p = []; app._estates.traverse((o) => { if (o.userData.archiveOverlay) p.push(o.userData.archiveOverlay) }); return p`)
+  console.log(`overlays placed: ${placed?.length}`)
   for (const shot of shots) {
     await run(`app._ui._closeEssay?.(); cam.exitEssayMode(); cam._arriving = false; document.body.classList.add('arrived');
       document.getElementById('arrival-overlay')?.classList.add('done'); document.getElementById('view-hint')?.classList.add('gone')`)

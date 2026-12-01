@@ -6,8 +6,8 @@ import { setSelfLight } from './archive-skin.js'
 // ── Season presets (module-level constant — imported by WeatherSystem) ──
 export const SEASON_LIGHTING = {
   summer: {
-    ambient:          0xF8EED8,
-    sun:              0xFFF0C0,
+    ambient:          0xF2EDE2,
+    sun:              0xFFF2D8,
     ambientIntensity: 0.52,
     sunIntensity:     0.92,
     fogColor:         0xE8E0CE,
@@ -41,7 +41,7 @@ export const SEASON_LIGHTING = {
 
 // Sky colours — matched to each season's fog/light mood
 const SKY_COLORS = {
-  summer: new THREE.Color(0xE4DBC4),
+  summer: new THREE.Color(0xE6E1D4),
   autumn: new THREE.Color(0xD8B060),
   winter: new THREE.Color(0x8792A0),
   spring: new THREE.Color(0xDED8E4),

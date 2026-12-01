@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { scene } from './scene.js'
 import { COLORS } from './palette.js'
+import { setSelfLight } from './archive-skin.js'
 
 // ── Season presets (module-level constant — imported by WeatherSystem) ──
 export const SEASON_LIGHTING = {
@@ -21,10 +22,10 @@ export const SEASON_LIGHTING = {
     fogDensity:       0.0030,
   },
   winter: {
-    ambient:          0x788898,
-    sun:              0x8896A8,
-    ambientIntensity: 0.26,
-    sunIntensity:     0.30,
+    ambient:          0x8494A4,
+    sun:              0x98A4B4,
+    ambientIntensity: 0.40,
+    sunIntensity:     0.46,
     fogColor:         0x687888,
     fogDensity:       0.0042,
   },
@@ -42,7 +43,7 @@ export const SEASON_LIGHTING = {
 const SKY_COLORS = {
   summer: new THREE.Color(0xE4DBC4),
   autumn: new THREE.Color(0xD8B060),
-  winter: new THREE.Color(0x6A7888),
+  winter: new THREE.Color(0x8792A0),
   spring: new THREE.Color(0xDED8E4),
 }
 
@@ -92,6 +93,12 @@ export class LightingSystem {
 
     this.directionalLight.color.copy(sunColor)
     this.directionalLight.intensity = from.sunIntensity + (to.sunIntensity - from.sunIntensity) * t
+
+    // Photos carry some of their own light, more as the scene darkens, so a
+    // winter facade still reads as a photograph rather than going to black.
+    const light = this.ambientLight.intensity + this.directionalLight.intensity
+    const summer = SEASON_LIGHTING.summer.ambientIntensity + SEASON_LIGHTING.summer.sunIntensity
+    setSelfLight(0.3 + 0.45 * Math.max(0, 1 - light / summer))
 
     this._tempSky.copy(SKY_COLORS[season]).lerp(SKY_COLORS[nextSeason], t)
     scene.background.copy(this._tempSky)

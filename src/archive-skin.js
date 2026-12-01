@@ -52,8 +52,23 @@ export function loadTexture(file) {
   return entry
 }
 
+// Every photo material, so the lighting can lift them all when the scene
+// darkens (winter): photographs stay legible as photographs.
+const selfLit = new Set()
+let selfLight = SELF_LIGHT
+function track(material) {
+  material.emissiveIntensity = selfLight
+  selfLit.add(material)
+  return material
+}
+export function setSelfLight(v) {
+  if (Math.abs(v - selfLight) < 0.005) return
+  selfLight = v
+  for (const m of selfLit) m.emissiveIntensity = v
+}
+
 function photoMaterial(map) {
-  return new THREE.MeshLambertMaterial({ map, emissive: 0xFFFFFF, emissiveMap: map, emissiveIntensity: SELF_LIGHT })
+  return track(new THREE.MeshLambertMaterial({ map, emissive: 0xFFFFFF, emissiveMap: map }))
 }
 
 // A material with its own copy of a texture (sharing the image), for faces
@@ -63,7 +78,7 @@ function photoMaterial(map) {
 // in, then gets its copy. `setup(map, image)` sets wrapping and repeat.
 export function ownCopyMaterial(file, setup) {
   const { base, whenLoaded } = loadTexture(file)
-  const material = new THREE.MeshLambertMaterial({ color: PLACEHOLDER, emissiveIntensity: SELF_LIGHT })
+  const material = track(new THREE.MeshLambertMaterial({ color: PLACEHOLDER }))
   whenLoaded(() => {
     const map = base.clone()
     setup(map, base.image)
@@ -248,9 +263,7 @@ export function addArchiveOverlays(root) {
     const map = loadTexture('overlays/' + o.id + '.webp').base
     const fragment = new THREE.Mesh(
       new THREE.PlaneGeometry(spot.width, spot.fragH),
-      new THREE.MeshLambertMaterial({
-        map, alphaTest: 0.5, emissive: 0xFFFFFF, emissiveMap: map, emissiveIntensity: SELF_LIGHT,
-      }),
+      track(new THREE.MeshLambertMaterial({ map, alphaTest: 0.5, emissive: 0xFFFFFF, emissiveMap: map })),
     )
     fragment.position.set(spot.x, spot.y, SKIN_GAP)
     fragment.rotation.z = o.tilt

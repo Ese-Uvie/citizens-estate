@@ -1,0 +1,8 @@
+{
+  "note": "Photos with sky above the building, for the cut-out silhouette study. Crops are fractions of the source: [left, top, right, bottom]; leave sky at the top and cut off at the bottom above any trees or cars.",
+  "silhouettes": [
+    { "id": "front", "source": "43b77b2c20", "crop": [0.17, 0.22, 0.84, 0.47] },
+    { "id": "back",  "source": "6a5d8bfdae", "crop": [0.12, 0.15, 0.82, 0.42] },
+    { "id": "end",   "source": "80d012e71a", "crop": [0.55, 0.28, 0.73, 0.5] }
+  ]
+}

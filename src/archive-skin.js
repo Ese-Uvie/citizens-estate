@@ -25,13 +25,13 @@ const MATERIAL_UNITS = 3
 
 const loader = new THREE.TextureLoader()
 const textures = new Map()
-const edgeMaterial = new THREE.LineBasicMaterial({ color: EDGE_COLOR })
+export const edgeMaterial = new THREE.LineBasicMaterial({ color: EDGE_COLOR })
 
 // Each skinned block's body, so overlays can find it once the estates are placed.
 const skinnedBodies = new Map()
 
 // One load per file. `whenLoaded` runs now if the image is in, else on load.
-function loadTexture(file) {
+export function loadTexture(file) {
   let entry = textures.get(file)
   if (!entry) {
     const waiting = []
@@ -44,7 +44,7 @@ function loadTexture(file) {
   return entry
 }
 
-function skinMaterial(skin, face, faceW, faceH) {
+export function skinMaterial(skin, face, faceW, faceH) {
   const { base, whenLoaded } = loadTexture(`${skin}-${face}.jpg`)
   let texture = base
   // Repeating faces get their own copy (sharing the image) so faces of

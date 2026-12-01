@@ -60,6 +60,8 @@ class CitizensEstate {
     // All 5 estates
     this._estates = createAllEstates()
     scene.add(this._estates)
+    // Dev-only switcher for the pilot block's shape studies; not in the build.
+    if (import.meta.env.DEV) import('./shape-studies.js').then((m) => m.initShapeStudies(this._estates))
 
     // Infrastructure (paths, benches, lamps, bollards)
     scene.add(createInfrastructure())

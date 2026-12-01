@@ -1,13 +1,13 @@
 {
   "block": "planning-slab",
-  "note": "Pilot: the long slab in the Planning estate (src/estates.js, 22 x 7 x 7). Crops are fractions of the source image: [left, top, right, bottom]. Faces with \"tile\": true repeat along their length; the rest are cropped to the face's exact proportions.",
+  "note": "Pilot: the long slab in the Planning estate (src/estates.js, 22 x 7 x 7). Crops are fractions of the source image: [left, top, right, bottom]. Faces with \"tile\": true repeat along their length; the rest are cropped to the face's exact proportions. A face with a \"sample\" box is a material: a seamless swatch built from that patch of the photo, used for roofs so they carry real grain and colour without a picture.",
   "faces": [
     { "key": "front",       "source": "8f1aea2209", "crop": [0, 0, 1, 0.42],          "size": [22, 7] },
     { "key": "back",        "source": "a25dd0cfe5", "crop": [0.05, 0.04, 0.86, 0.36], "size": [22, 7] },
     { "key": "end",         "source": "4cab1ffed1", "crop": [0.3, 0.02, 0.56, 0.4],   "size": [7, 7] },
     { "key": "stair-side",  "source": "f2894f16d4", "crop": [0.05, 0, 0.3, 0.62],     "size": [3, 7] },
     { "key": "stair-front", "source": "f2894f16d4", "crop": [0.05, 0, 0.3, 0.62],     "size": [1.6, 7] },
-    { "key": "roof",        "source": "640e0fdfb4", "crop": [0, 0.55, 1, 1],          "size": [22.8, 7.8], "tile": true },
+    { "key": "roof",        "source": "640e0fdfb4", "sample": [0.63, 0.765, 0.87, 0.85],   "size": [22.8, 7.8] },
     { "key": "deck",        "source": "2d32324f05", "crop": [0.3, 0.65, 0.7, 1],      "size": [23, 1.5],   "tile": true },
     { "key": "parapet",     "source": "8f1aea2209", "crop": [0, 0.72, 0.25, 0.84],    "size": [23, 0.5],   "tile": true }
   ]

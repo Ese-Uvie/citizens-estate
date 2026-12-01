@@ -15,7 +15,11 @@ const EDGE_COLOR = 0x2A2622     // linework so the form still reads
 const SELF_LIGHT = 0.3          // keeps photos legible on faces in shade
 
 // Faces that repeat along their length instead of being cropped to fit.
-const TILED = new Set(['roof', 'deck', 'parapet'])
+const TILED = new Set(['deck', 'parapet'])
+// Faces covered in a seamless material swatch (grain and colour sampled from
+// a photo, no picture) repeated both ways, one swatch per MATERIAL_UNITS.
+const MATERIALS = new Set(['roof'])
+const MATERIAL_UNITS = 3
 
 const loader = new THREE.TextureLoader()
 const textures = new Map()
@@ -35,6 +39,10 @@ function skinMaterial(skin, face, faceW, faceH) {
     texture.colorSpace = THREE.SRGBColorSpace
     texture.anisotropy = 4
     if (TILED.has(face)) texture.wrapS = THREE.RepeatWrapping
+    if (MATERIALS.has(face)) {
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping
+      texture.repeat.set(faceW / MATERIAL_UNITS, faceH / MATERIAL_UNITS)
+    }
     textures.set(file, texture)
   }
   return new THREE.MeshLambertMaterial({

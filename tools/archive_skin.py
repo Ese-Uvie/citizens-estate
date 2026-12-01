@@ -10,6 +10,10 @@ size in scene units. Run from the repo root:
 Writes public/textures/archive/<block>-<face>.jpg and regenerates
 sources/credits.md. sources/originals is only ever read.
 
+A face can instead be a "material": a seamless swatch built from a small
+sample of the photo (pebbledash, gravel, tarmac), so it carries the photo's
+grain and colour without any recognisable picture. Roofs use this.
+
 The treatment is deliberately limited to two things:
   - photocopier contrast: crushed blacks, blown highlights, toner grain
   - colour misregistration: red and blue channels offset by a few pixels
@@ -33,8 +37,12 @@ CREDITS = os.path.join(ROOT, "sources", "credits.md")
 PX_PER_UNIT = 64      # texture density; never upscales past the source crop
 BLACK_PCT = 8        # luminance percentile pushed to pure black
 WHITE_PCT = 93        # luminance percentile pushed to pure white
+MIN_RANGE = 0.4       # caps the stretch on low-contrast images (plain surfaces)
 GRAIN = 0.07          # toner grain strength, 0-1
 MISREG_PER_PX = 1 / 350  # channel offset as a fraction of texture width
+SWATCH_PX = 512       # material swatches are square tiles this size
+PATCH_PX = 40         # pieces of the sample a swatch is built from
+FEATHER_PX = 8        # soft overlap between pieces
 
 
 def seeded_rng(name):
@@ -67,12 +75,43 @@ def resize_for_face(img, size, tile):
     return img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
 
 
+def material_swatch(img, sample, rng):
+    # Lay random pieces of the sample, flipped and rotated, over a wrapping
+    # grid with soft edges. Stochastic surfaces like pebbledash hide the joins,
+    # and the result tiles seamlessly in both directions.
+    w, h = img.size
+    region = np.asarray(img.crop((round(sample[0] * w), round(sample[1] * h),
+                                  round(sample[2] * w), round(sample[3] * h))), dtype=np.float32) / 255
+    rh, rw, _ = region.shape
+    size = PATCH_PX + 2 * FEATHER_PX
+    assert rh >= size and rw >= size, f"sample is {rw}x{rh}px; needs at least {size}px each way"
+    ramp = np.minimum(np.arange(size) + 1, FEATHER_PX) / FEATHER_PX
+    ramp = np.minimum(ramp, ramp[::-1])
+    weight = np.outer(ramp, ramp)[..., None]
+    acc = np.zeros((SWATCH_PX, SWATCH_PX, 3), np.float32)
+    total = np.zeros((SWATCH_PX, SWATCH_PX, 1), np.float32)
+    for gy in range(0, SWATCH_PX, PATCH_PX):
+        for gx in range(0, SWATCH_PX, PATCH_PX):
+            y, x = rng.integers(0, rh - size + 1), rng.integers(0, rw - size + 1)
+            piece = np.rot90(region[y:y + size, x:x + size], rng.integers(4))
+            if rng.random() < 0.5:
+                piece = piece[:, ::-1]
+            ys = (np.arange(size) + gy - FEATHER_PX) % SWATCH_PX
+            xs = (np.arange(size) + gx - FEATHER_PX) % SWATCH_PX
+            acc[np.ix_(ys, xs)] += piece * weight
+            total[np.ix_(ys, xs)] += weight
+    return Image.fromarray((acc / total * 255).round().astype(np.uint8))
+
+
 def photocopy(rgb, rng):
     lum = rgb @ np.array([0.299, 0.587, 0.114])
     lo, hi = np.percentile(lum, [BLACK_PCT, WHITE_PCT])
+    if hi - lo < MIN_RANGE:
+        mid = (hi + lo) / 2
+        lo, hi = mid - MIN_RANGE / 2, mid + MIN_RANGE / 2
     # Levels on brightness only: a copier crushes and blows out tone, it doesn't
     # boost colour, so each pixel keeps its original colour offset.
-    level = np.clip((lum - lo) / max(hi - lo, 1e-3), 0, 1)
+    level = np.clip((lum - lo) / (hi - lo), 0, 1)
     # A little extra punch in the midtones, like a copier on its darkest setting.
     level = level * level * (3 - 2 * level) * 0.6 + level * 0.4
     out = np.clip(level[..., None] + (rgb - lum[..., None]), 0, 1)
@@ -113,14 +152,19 @@ def load_specs():
 def process_block(spec, picks):
     for face in spec["faces"]:
         pick = picks[face["source"]]
-        tile = face.get("tile", False)
-        img = Image.open(os.path.join(ROOT, "sources", pick["file"])).convert("RGB")
-        img = resize_for_face(crop_to_face(img, face["crop"], face["size"], tile), face["size"], tile)
         name = f"{spec['block']}-{face['key']}"
+        rng = seeded_rng(name)
+        img = Image.open(os.path.join(ROOT, "sources", pick["file"])).convert("RGB")
+        material = "sample" in face
+        tile = material or face.get("tile", False)
+        if material:
+            img = material_swatch(img, face["sample"], rng)
+        else:
+            img = resize_for_face(crop_to_face(img, face["crop"], face["size"], tile), face["size"], tile)
         rgb = np.asarray(img, dtype=np.float32) / 255
-        rgb = misregister(photocopy(rgb, seeded_rng(name)), wrap=tile)
+        rgb = misregister(photocopy(rgb, rng), wrap=tile)
         Image.fromarray((rgb * 255).round().astype(np.uint8)).save(os.path.join(OUT, f"{name}.jpg"), quality=82)
-        print(f"  {name}.jpg  {img.width}x{img.height}")
+        print(f"  {name}.jpg  {img.width}x{img.height}{'  (material)' if material else ''}")
 
 
 def creator_name(raw):
